@@ -6,6 +6,7 @@
 #   tools/check.sh                       # default preset for this OS, Debug
 #   tools/check.sh -p linux-gcc -c Release
 #   tools/check.sh -p linux-asan --skip-isolation
+#   tools/check.sh -j 1                  # one compile/link at a time (small machines, 4 GB of RAM)
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -17,15 +18,17 @@ config=Debug
 skip_isolation=0
 skip_package=0
 clean=0
+jobs=""
 
 usage() {
-    echo "usage: tools/check.sh [-p preset] [-c Debug|Release] [--skip-isolation] [--skip-package] [--clean]"
+    echo "usage: tools/check.sh [-p preset] [-c Debug|Release] [-j jobs] [--skip-isolation] [--skip-package] [--clean]"
 }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
         -p|--preset) preset="$2"; shift 2 ;;
         -c|--config) config="$2"; shift 2 ;;
+        -j|--jobs) jobs="$2"; shift 2 ;;
         --skip-isolation) skip_isolation=1; shift ;;
         --skip-package) skip_package=1; shift ;;
         --clean) clean=1; shift ;;
@@ -57,7 +60,8 @@ started=$(date +%s)
 build="$root/build/$preset"
 lower_config=$(echo "$config" | tr '[:upper:]' '[:lower:]')
 build_preset="$preset-$lower_config"
-jobs=$( (command -v nproc >/dev/null && nproc) || sysctl -n hw.ncpu 2>/dev/null || echo 4)
+[[ -z "$jobs" ]] && jobs=$( (command -v nproc >/dev/null && nproc) || sysctl -n hw.ncpu 2>/dev/null || echo 4)
+case "$jobs" in ''|*[!0-9]*|0) echo "jobs must be a positive number" >&2; exit 1 ;; esac
 [[ $clean -eq 1 ]] && rm -rf "$build"
 
 step "Configure ($preset)"
@@ -84,8 +88,16 @@ if [[ $skip_package -eq 0 ]]; then
     rm -rf "$prefix"
     cmake --install "$build" --config "$config" --prefix "$prefix"
     consumer="$root/build/package/$preset"
+    rm -rf "$consumer" # a fresh configure, so that the toolchain file is always applied
+    # The installed package finds its dependencies (reflect-cpp, OpenSSL, Boost) in the
+    # vcpkg tree the library was built with.
+    vcpkg_args=()
+    if [[ -n "${VCPKG_ROOT:-}" ]]; then
+        vcpkg_args=(-DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+            -DVCPKG_INSTALLED_DIR="$root/build/vcpkg_installed" -DVCPKG_MANIFEST_MODE=OFF)
+    fi
     cmake -S "$root/tests/package" -B "$consumer" -G Ninja -DCMAKE_BUILD_TYPE="$config" \
-        -DCMAKE_CXX_COMPILER="$compiler" -DCMAKE_PREFIX_PATH="$prefix"
+        -DCMAKE_CXX_COMPILER="$compiler" -DCMAKE_PREFIX_PATH="$prefix" ${vcpkg_args[@]+"${vcpkg_args[@]}"} # bash 3.2 (macOS): empty array under set -u
     cmake --build "$consumer"
     "$consumer/package_check"
 fi

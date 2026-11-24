@@ -28,10 +28,17 @@ public:
     }
     ~FakeServer() {
         stop_ = true;
+        // Closing the acceptor from another thread does not wake a blocking accept() on
+        // Linux: connect once instead, so that serve() sees stop_ and returns.
         boost::system::error_code ec;
-        acceptor_.close(ec);
+        {
+            asio::io_context io;
+            tcp::socket waker(io);
+            waker.connect(acceptor_.local_endpoint(ec), ec);
+        }
         if (thread_.joinable())
             thread_.join();
+        acceptor_.close(ec);
     }
     std::uint16_t port() const { return acceptor_.local_endpoint().port(); }
     std::string lastBody() {

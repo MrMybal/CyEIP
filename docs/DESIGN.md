@@ -881,8 +881,13 @@ toute la vérification se fait en local, par des scripts.
   matrice d'isolation des modules (chaque cible compilée seule, comme dans CyUI),
   et enfin un projet consommateur (`tests/package`) compilé contre le paquet
   installé avec `find_package(CyEIP)`.
-- Linux se vérifie depuis Windows avec WSL ; macOS demande une machine Mac.
-  Une session Colab peut servir de machine Linux de test pour l'hôte.
+- Linux se vérifie depuis Windows avec WSL ou une machine virtuelle ; macOS
+  demande une machine Mac. Une session Colab peut servir de machine Linux de
+  test pour l'hôte.
+- Toutes les cibles qui incluent Boost reçoivent les mêmes définitions
+  (`CYEIP_BOOST_DEFINITIONS`) : des définitions Asio/Beast différentes d'une
+  unité de compilation à l'autre changent la disposition des types et font
+  planter le programme sous Linux (violation de l'ODR).
 - AddressSanitizer / UndefinedBehaviorSanitizer via un preset `linux-asan`, et
   fuzzing du décodeur via une cible dédiée, lancés à la main.
 - Interface publique : pas de `std::format`, `std::jthread` ni autre fonction
@@ -923,8 +928,9 @@ depuis sa version 3.0. Le backend msgpack de reflect-cpp s'appuie sur msgpack-c
 | **M5** | Pont, connexion inversée, `CyEIP::Cli`, exemple `cyeip-demo` | terminé |
 | **M6** | Durcissement : validation msgpack, fuzzing, reprise des jobs après une coupure, chiffrement de bout en bout via le pont, ressources dans les `Chunk` | terminé |
 
-Vérifié sous Windows x64 (clang-cl et MSVC) par `tools/check.ps1`. Linux et
-macOS : à vérifier avec `tools/check.sh`.
+Vérifié sous Windows x64 (clang-cl et MSVC) par `tools/check.ps1`, et sous
+Linux x64 (Ubuntu 24.04 : Clang 18 avec `tools/check.sh` complet, GCC 13 pour la
+compilation et les tests). macOS : à vérifier avec `tools/check.sh`.
 
 Limites connues de la v0.1 :
 

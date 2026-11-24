@@ -113,6 +113,8 @@ if (-not $SkipPackage) {
     if (Test-Path $prefix) { Remove-Item -Recurse -Force $prefix }
     Invoke-Native 'cmake' @('--install', $build, '--config', $Config, '--prefix', $prefix)
     $consumer = Join-Path $root "build\package\$Preset"
+    # A fresh configure, so that the toolchain file is always applied.
+    if (Test-Path $consumer) { Remove-Item -Recurse -Force $consumer }
     $compiler = if ($Preset -eq 'windows-clang') { 'clang-cl' } else { 'cl' }
     $toolchain = Join-Path $env:VCPKG_ROOT 'scripts\buildsystems\vcpkg.cmake'
     Invoke-Native 'cmake' @('-S', (Join-Path $root 'tests\package'), '-B', $consumer, '-G', 'Ninja',

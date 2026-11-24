@@ -3,7 +3,7 @@
 <sub>[English](README.md) · [Français](README.fr.md)</sub>
 
 > **EN DÉVELOPPEMENT · 0.1.0** — les jalons M0 à M6 sont implémentés et testés
-> sous Windows. Linux et macOS ne sont pas encore vérifiés (voir [État](#état)).
+> sous Windows et Linux. macOS n'est pas encore vérifié (voir [État](#état)).
 
 CyEIP est une bibliothèque C++20 (MIT) qui permet à une application de choisir
 **qui exécute chacune de ses tâches lourdes**, sans changer son code d'appel :
@@ -83,9 +83,14 @@ La recette complète pour Google Colab est dans le
 | M5 | Pont (`cyeip-relay`), connexion inversée, `cyeip::cli` | terminé |
 | M6 | Durcissement : validation msgpack, fuzzing, reprise des jobs après une coupure, chiffrement de bout en bout via le pont, ressources dans les résultats intermédiaires | terminé |
 
-Vérifié : Windows x64 avec clang-cl et MSVC (`tools/check.ps1`). **Pas encore
-vérifié : Linux et macOS.** Le code et les presets les visent, mais
-`tools/check.sh` n'y a pas encore été lancé.
+Vérifié :
+
+- Windows x64 avec clang-cl et MSVC (`tools/check.ps1`) ;
+- Linux x64, Ubuntu 24.04 : Clang 18 avec `tools/check.sh` complet, GCC 13 pour
+  la compilation (avertissements traités comme erreurs) et les tests.
+
+**Pas encore vérifié : macOS.** Le code et les presets le visent, mais
+`tools/check.sh` n'a pas encore été lancé sur un Mac.
 
 ## Compilation
 
@@ -100,6 +105,7 @@ livré avec Visual Studio 2022 est utilisé automatiquement.
 
 ```sh
 tools/check.sh                    # Linux, macOS
+tools/check.sh -j 1               # une compilation ou édition de liens à la fois (machines à 4 Go de RAM)
 ```
 
 Le projet n'utilise **aucune CI hébergée** : lancez le script avant chaque commit.

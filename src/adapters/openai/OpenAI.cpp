@@ -67,7 +67,8 @@ using tcp = asio::ip::tcp;
 
 void appendEscaped(std::string &out, std::string_view text) {
     out += '"';
-    for (unsigned char c : text) {
+    for (char ch : text) {
+        const auto c = static_cast<unsigned char>(ch);
         switch (c) {
         case '"': out += "\\\""; break;
         case '\\': out += "\\\\"; break;

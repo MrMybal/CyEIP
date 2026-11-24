@@ -17,7 +17,9 @@ an external service. The design is in `docs/DESIGN.md`.
   the isolation list in both check scripts and to `include/cyeip/CyEIP.h`.
 - **Dependencies.** vcpkg manifest (`vcpkg.json`, baseline pinned to the commit
   embedded in the Visual Studio 2022 vcpkg). Boost and OpenSSL never appear in
-  public headers; reflect-cpp does (capability types are reflected).
+  public headers; reflect-cpp does (capability types are reflected). Every
+  target that includes Boost uses `CYEIP_BOOST_DEFINITIONS`: mixed Asio/Beast
+  definitions are an ODR violation that crashes on Linux.
 - **Threads.** Network handlers run on `net::IoThread`; application callbacks run
   only from `Runtime::poll()` or the dispatcher. Never block the network thread.
 - **Style.** `.clang-format` (LLVM base, 4 spaces, 110 columns); code, identifiers

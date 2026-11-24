@@ -3,7 +3,7 @@
 <sub>[English](README.md) · [Français](README.fr.md)</sub>
 
 > **IN DEVELOPMENT · 0.1.0** — milestones M0 to M6 are implemented and tested on
-> Windows. Linux and macOS builds are not verified yet (see [Status](#status)).
+> Windows and Linux. macOS is not verified yet (see [Status](#status)).
 
 CyEIP is a C++20 library (MIT) that lets an application choose **who runs each of
 its heavy tasks** without changing the calling code:
@@ -116,9 +116,14 @@ relay mode.
 | M5 | Relay (`cyeip-relay`), reverse connection, `cyeip::cli` | done |
 | M6 | Hardening: msgpack validation, fuzzing, resuming jobs after a drop, end-to-end encryption through the relay, resources in chunks | done |
 
-Verified: Windows x64 with clang-cl and MSVC (`tools/check.ps1`). **Not yet
-verified: Linux and macOS** — the code and presets target them, but
-`tools/check.sh` has not been run there.
+Verified:
+
+- Windows x64 with clang-cl and MSVC (`tools/check.ps1`);
+- Linux x64, Ubuntu 24.04: Clang 18 with the full `tools/check.sh`, GCC 13 for
+  the build (warnings as errors) and the tests.
+
+**Not yet verified: macOS** — the code and presets target it, but
+`tools/check.sh` has not been run on a Mac.
 
 ## Building
 
@@ -133,6 +138,7 @@ bundled with Visual Studio 2022 is used automatically.
 
 ```sh
 tools/check.sh                    # Linux, macOS
+tools/check.sh -j 1               # one compile or link at a time (machines with 4 GB of RAM)
 ```
 
 The project uses **no hosted CI**: run the check script before every commit.

@@ -82,7 +82,7 @@ void registerEngine(cyeip::Runtime &rt) {
                                            "while", "the", "interface", "stays", "local"};
         GenerateResult result{0, machineName()};
         for (int i = 0; i < req.words && !out.cancelled(); ++i) {
-            out.chunk({std::string(i ? " " : "") + vocabulary[(i + req.prompt.size()) % 12]});
+            out.chunk({std::string(i ? " " : "") + vocabulary[(static_cast<std::size_t>(i) + req.prompt.size()) % 12]});
             out.progress(static_cast<float>(i + 1) / static_cast<float>(req.words), "generating");
             ++result.words;
             std::this_thread::sleep_for(std::chrono::milliseconds(req.delayMs));

@@ -13,6 +13,10 @@ project(CyEIP VERSION 0.1.0 LANGUAGES CXX
 # A host's plain set(CYEIP_...) before add_subdirectory() wins over the cache defaults below.
 cmake_policy(SET CMP0126 NEW)
 
+# CyEIP does not use C++20 modules. Without this, CMake 3.28+ scans every C++20 source
+# and needs clang-scan-deps, which Linux distributions ship in a separate package.
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+
 if(CMAKE_CURRENT_SOURCE_DIR STREQUAL CMAKE_SOURCE_DIR)
     set(CYEIP_TOP_LEVEL ON)
 else()
@@ -62,6 +66,12 @@ configure_file(cmake/Version.h.in "${CYEIP_GENERATED_INCLUDE_DIR}/cyeip/Version.
 find_package(reflectcpp CONFIG REQUIRED)
 find_package(Threads REQUIRED)
 
+# Every target that includes Boost headers must use exactly these definitions: they change
+# the layout of Asio and Beast types (any_io_executor, string_view), and mixing them in one
+# program is an ODR violation that crashes at run time on Linux.
+set(CYEIP_BOOST_DEFINITIONS BOOST_ASIO_NO_DEPRECATED BOOST_BEAST_USE_STD_STRING_VIEW
+    $<$<PLATFORM_ID:Windows>:_WIN32_WINNT=0x0A00 WIN32_LEAN_AND_MEAN NOMINMAX>)
+
 cyeip_add_module(Core SOURCES
     src/core/Version.cpp src/core/Modules.cpp src/core/Error.cpp src/core/Sha256.cpp
     src/core/Resource.cpp src/core/Job.cpp src/core/Connection.cpp src/core/LocalProvider.cpp
@@ -79,10 +89,9 @@ if("Net" IN_LIST CYEIP_ENABLED_MODULES)
     find_package(OpenSSL REQUIRED)
     cyeip_add_module(Net SOURCES src/net/Frame.cpp src/net/Tls.cpp src/net/Transport.cpp src/net/Relay.cpp src/net/Secure.cpp DEPENDS Core)
     target_link_libraries(cyeip_net PRIVATE Boost::asio Boost::beast PUBLIC OpenSSL::SSL OpenSSL::Crypto)
-    target_compile_definitions(cyeip_net PRIVATE BOOST_ASIO_NO_DEPRECATED BOOST_BEAST_USE_STD_STRING_VIEW)
+    target_compile_definitions(cyeip_net PRIVATE ${CYEIP_BOOST_DEFINITIONS})
     if(WIN32)
         target_link_libraries(cyeip_net PUBLIC ws2_32 mswsock crypt32)
-        target_compile_definitions(cyeip_net PRIVATE _WIN32_WINNT=0x0A00 WIN32_LEAN_AND_MEAN NOMINMAX)
     endif()
 endif()
 if("Peer" IN_LIST CYEIP_ENABLED_MODULES)
@@ -94,10 +103,7 @@ endif()
 if("OpenAI" IN_LIST CYEIP_ENABLED_MODULES)
     cyeip_add_module(OpenAI SOURCES src/adapters/openai/OpenAI.cpp DEPENDS Std Net)
     target_link_libraries(cyeip_openai PRIVATE Boost::asio Boost::beast)
-    target_compile_definitions(cyeip_openai PRIVATE BOOST_ASIO_NO_DEPRECATED)
-    if(WIN32)
-        target_compile_definitions(cyeip_openai PRIVATE _WIN32_WINNT=0x0A00 WIN32_LEAN_AND_MEAN NOMINMAX)
-    endif()
+    target_compile_definitions(cyeip_openai PRIVATE ${CYEIP_BOOST_DEFINITIONS})
 endif()
 
 if("Cli" IN_LIST CYEIP_ENABLED_MODULES)
