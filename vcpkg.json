@@ -1,0 +1,22 @@
+{
+  "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
+  "name": "cyeip",
+  "version": "0.1.0",
+  "description": "Cy External Interface Protocol: run an application's capabilities locally, on a remote peer or through a service",
+  "license": "MIT",
+  "builtin-baseline": "b1b19307e2d2ec1eefbdb7ea069de7d4bcd31f01",
+  "dependencies": [
+    {
+      "name": "reflectcpp",
+      "default-features": false,
+      "features": ["msgpack"]
+    },
+    {
+      "name": "boost-asio",
+      "default-features": false,
+      "features": ["ssl"]
+    },
+    "boost-beast",
+    "openssl"
+  ]
+}

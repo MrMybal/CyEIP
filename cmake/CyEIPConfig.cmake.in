@@ -1,0 +1,13 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+set(CyEIP_MODULES "@CYEIP_ENABLED_MODULES@")
+find_dependency(Threads)
+find_dependency(reflectcpp CONFIG)
+if("Net" IN_LIST CyEIP_MODULES)
+    find_dependency(OpenSSL)
+    find_dependency(boost_asio CONFIG)
+    find_dependency(boost_beast CONFIG)
+endif()
+include("${CMAKE_CURRENT_LIST_DIR}/CyEIPTargets.cmake")
+check_required_components(CyEIP)

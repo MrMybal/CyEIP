@@ -1,0 +1,33 @@
+# Build products
+/build/
+/build-*/
+/out/
+/cmake-build-*/
+CMakeUserPresets.json
+compile_commands.json
+
+# IDE state
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+.cache/
+
+# Local configuration and credentials (tokens, keys, peers)
+.env
+.env.*
+!.env.example
+*.local
+*.local.*
+*.key
+*.pem
+*.pfx
+*.p12
+cyeip.local.json
+
+# Logs and system files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

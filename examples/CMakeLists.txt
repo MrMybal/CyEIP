@@ -1,0 +1,18 @@
+add_executable(cyeip_hello hello/main.cpp)
+cyeip_configure_target(cyeip_hello)
+target_link_libraries(cyeip_hello PRIVATE CyEIP::CyEIP)
+
+if(TARGET cyeip_cli AND TARGET cyeip_openai)
+    add_executable(cyeip_demo demo/main.cpp)
+    set_target_properties(cyeip_demo PROPERTIES OUTPUT_NAME cyeip-demo)
+    cyeip_configure_target(cyeip_demo)
+    target_link_libraries(cyeip_demo PRIVATE CyEIP::CyEIP)
+endif()
+
+if(CYEIP_BUILD_TESTS)
+    add_test(NAME example.hello COMMAND cyeip_hello)
+    if(TARGET cyeip_demo)
+        add_test(NAME example.demo.local COMMAND cyeip_demo generate test)
+        add_test(NAME example.demo.where COMMAND cyeip_demo where)
+    endif()
+endif()
