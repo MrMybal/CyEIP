@@ -288,7 +288,7 @@ public:
 
 private:
     struct Impl;
-    std::unique_ptr<Impl> impl_;
+    std::shared_ptr<Impl> impl_; // shared with the network thread, which may outlive this object
 };
 
 // A WebSocket carrying binary messages, plain or TLS, whichever side dialed.

@@ -12,6 +12,7 @@
 #include <atomic>
 #include <cctype>
 #include <fstream>
+#include <future>
 #include <thread>
 
 using namespace std::chrono_literals;
@@ -215,6 +216,31 @@ CYEIP_TEST(net_frame_roundtrip) {
     bad = bytes;
     bad[0] = static_cast<char>(200 - 256);
     CYEIP_CHECK(!cyeip::net::decodeFrame(bad).ok());
+}
+
+// The last reference to an IoThread released by one of its own handlers: the thread cannot
+// join itself, so it must keep the context alive until run() returns.
+CYEIP_TEST(net_iothread_released_from_its_own_thread) {
+    auto io = std::make_shared<cyeip::net::IoThread>();
+    std::promise<void> released, handOver;
+    auto done = released.get_future();
+    auto go = handOver.get_future().share();
+    std::atomic<bool> pendingRan{false};
+    // Still pending when the IoThread goes away: destroyed with the context, never run.
+    auto pending = io->schedule(std::chrono::seconds(30), [&pendingRan] { pendingRan = true; });
+    // Whoever calls post() must hold a reference: hand the last one over only once post()
+    // has returned.
+    io->post([owner = io, go, &released]() mutable {
+        go.wait();
+        owner.reset();
+        released.set_value();
+    });
+    io.reset();
+    handOver.set_value();
+    CYEIP_CHECK(done.wait_for(5s) == std::future_status::ready);
+    std::this_thread::sleep_for(100ms); // the detached thread finishes and frees the context
+    pending.reset();                    // a handle that outlives its IoThread must be harmless
+    CYEIP_CHECK(!pendingRan);
 }
 
 CYEIP_TEST(net_url_parsing) {

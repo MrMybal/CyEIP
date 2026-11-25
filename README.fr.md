@@ -87,8 +87,8 @@ Vérifié :
 
 - Windows x64 avec clang-cl et MSVC (`tools/check.ps1`) ;
 - Linux x64, Ubuntu 24.04 : `tools/check.sh` complet avec Clang 18 et GCC 13,
-  les tests sous AddressSanitizer, LeakSanitizer et UBSan (`linux-asan`), et les
-  deux fuzzers (`linux-fuzz`, 25 millions d'entrées, aucun plantage).
+  les tests sous AddressSanitizer, LeakSanitizer et UBSan (`linux-asan`) et sous
+  ThreadSanitizer (`linux-tsan`), et les deux fuzzers (`linux-fuzz`, 25 millions d'entrées, aucun plantage).
 
 **Pas encore vérifié : macOS.** Le code et les presets le visent, mais
 `tools/check.sh` n'a pas encore été lancé sur un Mac.
@@ -108,6 +108,7 @@ livré avec Visual Studio 2022 est utilisé automatiquement.
 tools/check.sh                    # Linux, macOS
 tools/check.sh -j 1               # une compilation ou édition de liens à la fois (machines à 4 Go de RAM)
 tools/check.sh -p linux-asan --skip-isolation --skip-package   # tests sous ASan + UBSan
+tools/check.sh -p linux-tsan --skip-isolation --skip-package   # tests sous ThreadSanitizer
 ```
 
 Le projet n'utilise **aucune CI hébergée** : lancez le script avant chaque commit.

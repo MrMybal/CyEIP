@@ -42,11 +42,13 @@ struct IoThread::Impl {
     std::atomic<bool> stopped{false};
 };
 
-IoThread::IoThread() : impl_(std::make_unique<Impl>()) {
-    impl_->thread = std::thread([this] {
+IoThread::IoThread() : impl_(std::make_shared<Impl>()) {
+    // The thread owns the context too: if the last IoThread reference goes away on this
+    // very thread (inside a handler), the context must outlive run().
+    impl_->thread = std::thread([impl = impl_] {
         for (;;) {
             try {
-                impl_->io.run();
+                impl->io.run();
                 return;
             } catch (...) {
                 // A handler threw: keep the loop alive for the other connections.
@@ -66,6 +68,8 @@ void IoThread::stop() {
     impl_->io.stop();
     if (impl_->thread.joinable()) {
         if (impl_->thread.get_id() == std::this_thread::get_id()) {
+            // Called from a handler: run() returns once this handler does, and the thread
+            // then releases the context (and its pending handlers) itself.
             impl_->thread.detach();
             return;
         }
@@ -92,12 +96,13 @@ std::shared_ptr<void> IoThread::schedule(std::chrono::milliseconds delay, std::f
             fn();
     });
     std::weak_ptr<asio::steady_timer> weak = timer;
-    asio::io_context *io = &impl_->io;
-    return std::shared_ptr<void>(nullptr, [weak, io](void *) {
-        asio::post(*io, [weak] {
-            if (auto t = weak.lock())
-                t->cancel();
-        });
+    std::weak_ptr<Impl> context = impl_; // the handle may outlive the IoThread
+    return std::shared_ptr<void>(nullptr, [weak, context](void *) {
+        if (auto impl = context.lock(); impl && !impl->stopped)
+            asio::post(impl->io, [weak] {
+                if (auto t = weak.lock())
+                    t->cancel();
+            });
     });
 }
 

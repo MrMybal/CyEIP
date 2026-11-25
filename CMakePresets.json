@@ -91,6 +91,22 @@
       }
     },
     {
+      "name": "linux-tsan",
+      "displayName": "Linux clang + ThreadSanitizer",
+      "inherits": "base",
+      "condition": {
+        "type": "equals",
+        "lhs": "${hostSystemName}",
+        "rhs": "Linux"
+      },
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "clang++",
+        "CMAKE_CXX_FLAGS": "-fsanitize=thread -fno-omit-frame-pointer",
+        "CMAKE_CXX_FLAGS_DEBUG": "-O1 -gline-tables-only",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=thread"
+      }
+    },
+    {
       "name": "macos-clang",
       "displayName": "macOS Apple Clang (reference)",
       "inherits": "base",
@@ -180,6 +196,16 @@
     {
       "name": "linux-asan-release",
       "configurePreset": "linux-asan",
+      "configuration": "Release"
+    },
+    {
+      "name": "linux-tsan-debug",
+      "configurePreset": "linux-tsan",
+      "configuration": "Debug"
+    },
+    {
+      "name": "linux-tsan-release",
+      "configurePreset": "linux-tsan",
       "configuration": "Release"
     },
     {
@@ -306,6 +332,28 @@
     {
       "name": "linux-asan-release",
       "configurePreset": "linux-asan",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "linux-tsan-debug",
+      "configurePreset": "linux-tsan",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "noTestsAction": "error"
+      }
+    },
+    {
+      "name": "linux-tsan-release",
+      "configurePreset": "linux-tsan",
       "configuration": "Release",
       "output": {
         "outputOnFailure": true
