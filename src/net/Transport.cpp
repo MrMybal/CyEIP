@@ -25,8 +25,18 @@ namespace ssl = boost::asio::ssl;
 // IoThread
 // ---------------------------------------------------------------------------------------
 
+namespace {
+// asio::io_context whose shutdown() (protected, normally run by its destructor) can be
+// called once the thread has stopped.
+class StoppableContext : public asio::io_context {
+public:
+    using asio::io_context::io_context;
+    void destroyPendingHandlers() { shutdown(); }
+};
+} // namespace
+
 struct IoThread::Impl {
-    asio::io_context io{1};
+    StoppableContext io{1};
     asio::executor_work_guard<asio::io_context::executor_type> guard{asio::make_work_guard(io)};
     std::thread thread;
     std::atomic<bool> stopped{false};
@@ -55,18 +65,27 @@ void IoThread::stop() {
     impl_->guard.reset();
     impl_->io.stop();
     if (impl_->thread.joinable()) {
-        if (impl_->thread.get_id() == std::this_thread::get_id())
+        if (impl_->thread.get_id() == std::this_thread::get_id()) {
             impl_->thread.detach();
-        else
-            impl_->thread.join();
+            return;
+        }
+        impl_->thread.join();
     }
+    // Pending handlers (timers, posted work, socket operations) often hold, through their
+    // captures, the very object that owns this IoThread: a cycle that would keep both alive
+    // forever. Destroy them now, without running them, as the io_context destructor would.
+    impl_->io.destroyPendingHandlers();
 }
 
 void IoThread::post(std::function<void()> fn) {
+    if (impl_->stopped) // would never run, and could keep its captures alive
+        return;
     asio::post(impl_->io, std::move(fn));
 }
 
 std::shared_ptr<void> IoThread::schedule(std::chrono::milliseconds delay, std::function<void()> fn) {
+    if (impl_->stopped)
+        return nullptr;
     auto timer = std::make_shared<asio::steady_timer>(impl_->io, delay);
     timer->async_wait([timer, fn = std::move(fn)](const boost::system::error_code &ec) {
         if (!ec)
@@ -83,7 +102,7 @@ std::shared_ptr<void> IoThread::schedule(std::chrono::milliseconds delay, std::f
 }
 
 void *IoThread::nativeContext() {
-    return &impl_->io;
+    return static_cast<asio::io_context *>(&impl_->io);
 }
 
 namespace detail {
@@ -169,8 +188,37 @@ private:
         std::function<void()> onWritten;
     };
 
+    // Travels with the pending read. A read that never completes was destroyed by the
+    // io_context shutting down: the handlers are then dropped, since they often hold this
+    // connection or its owner, and that cycle would otherwise never be broken.
+    struct ReadGuard {
+        std::shared_ptr<WsConnection> self;
+        bool completed = false;
+        explicit ReadGuard(std::shared_ptr<WsConnection> s) : self(std::move(s)) {}
+        ReadGuard(const ReadGuard &) = delete;
+        ReadGuard &operator=(const ReadGuard &) = delete;
+        ~ReadGuard() {
+            if (!completed)
+                self->abandon();
+        }
+    };
+
+    void abandon() {
+        open_ = false;
+        auto onMessage = std::move(onMessage_);
+        auto onClose = std::move(onClose_);
+        onMessage_ = nullptr;
+        onClose_ = nullptr;
+        for (auto &q : queues_)
+            q.clear();
+        current_ = {};
+    }
+
     void doRead() {
-        ws_.async_read(buffer_, [self = this->shared_from_this()](beast::error_code ec, std::size_t) {
+        auto guard = std::make_shared<ReadGuard>(this->shared_from_this());
+        ws_.async_read(buffer_, [guard](beast::error_code ec, std::size_t) {
+            guard->completed = true;
+            const auto self = guard->self;
             if (ec) {
                 self->fail(ec == websocket::error::closed
                                ? Error{ErrorCode::connectionLost, "connection closed by the remote side"}

@@ -37,3 +37,6 @@ if(TARGET cyeip_relay)
     add_test(NAME relay.bad-option COMMAND cyeip_relay --nope)
     set_tests_properties(relay.bad-option PROPERTIES WILL_FAIL TRUE)
 endif()
+
+get_property(cyeip_tests_here DIRECTORY PROPERTY TESTS)
+set_tests_properties(${cyeip_tests_here} PROPERTIES ENVIRONMENT "${CYEIP_TEST_ENVIRONMENT}")

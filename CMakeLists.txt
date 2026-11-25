@@ -133,6 +133,11 @@ endif()
 
 if(CYEIP_BUILD_TESTS)
     enable_testing()
+    # Read by the sanitizers only (linux-asan preset): any undefined behaviour fails the
+    # test, and known third-party leaks are suppressed.
+    set(CYEIP_TEST_ENVIRONMENT
+        "UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1"
+        "LSAN_OPTIONS=suppressions=${PROJECT_SOURCE_DIR}/tools/lsan.supp")
 endif()
 
 if(CYEIP_BUILD_EXAMPLES)

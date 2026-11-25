@@ -888,8 +888,13 @@ toute la vérification se fait en local, par des scripts.
   (`CYEIP_BOOST_DEFINITIONS`) : des définitions Asio/Beast différentes d'une
   unité de compilation à l'autre changent la disposition des types et font
   planter le programme sous Linux (violation de l'ODR).
-- AddressSanitizer / UndefinedBehaviorSanitizer via un preset `linux-asan`, et
-  fuzzing du décodeur via une cible dédiée, lancés à la main.
+- AddressSanitizer / UndefinedBehaviorSanitizer via un preset `linux-asan`
+  (`-O1 -gline-tables-only` en Debug, pour tenir dans 4 Go de mémoire), et
+  fuzzing du décodeur via une cible dédiée, lancés à la main. Les fuites connues
+  des bibliothèques tierces sont listées dans `tools/lsan.supp`.
+- `IoThread::stop()` détruit les handlers encore en attente, et une connexion
+  dont la lecture est abandonnée lâche ses handlers : un handler qui capture son
+  propriétaire ne peut donc pas former un cycle qui survivrait à l'arrêt.
 - Interface publique : pas de `std::format`, `std::jthread` ni autre fonction
   mal prise en charge par Apple Clang ; pas d'exceptions pour les erreurs
   attendues (`cyeip::Result<T>`).
@@ -929,8 +934,8 @@ depuis sa version 3.0. Le backend msgpack de reflect-cpp s'appuie sur msgpack-c
 | **M6** | Durcissement : validation msgpack, fuzzing, reprise des jobs après une coupure, chiffrement de bout en bout via le pont, ressources dans les `Chunk` | terminé |
 
 Vérifié sous Windows x64 (clang-cl et MSVC) par `tools/check.ps1`, et sous
-Linux x64 (Ubuntu 24.04 : Clang 18 avec `tools/check.sh` complet, GCC 13 pour la
-compilation et les tests). macOS : à vérifier avec `tools/check.sh`.
+Linux x64 (Ubuntu 24.04 : `tools/check.sh` complet avec Clang 18 et GCC 13, tests
+sous ASan, LSan et UBSan, fuzzing). macOS : à vérifier avec `tools/check.sh`.
 
 Limites connues de la v0.1 :
 

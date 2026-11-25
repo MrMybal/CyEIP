@@ -86,8 +86,9 @@ La recette complète pour Google Colab est dans le
 Vérifié :
 
 - Windows x64 avec clang-cl et MSVC (`tools/check.ps1`) ;
-- Linux x64, Ubuntu 24.04 : Clang 18 avec `tools/check.sh` complet, GCC 13 pour
-  la compilation (avertissements traités comme erreurs) et les tests.
+- Linux x64, Ubuntu 24.04 : `tools/check.sh` complet avec Clang 18 et GCC 13,
+  les tests sous AddressSanitizer, LeakSanitizer et UBSan (`linux-asan`), et les
+  deux fuzzers (`linux-fuzz`, 25 millions d'entrées, aucun plantage).
 
 **Pas encore vérifié : macOS.** Le code et les presets le visent, mais
 `tools/check.sh` n'a pas encore été lancé sur un Mac.
@@ -106,6 +107,7 @@ livré avec Visual Studio 2022 est utilisé automatiquement.
 ```sh
 tools/check.sh                    # Linux, macOS
 tools/check.sh -j 1               # une compilation ou édition de liens à la fois (machines à 4 Go de RAM)
+tools/check.sh -p linux-asan --skip-isolation --skip-package   # tests sous ASan + UBSan
 ```
 
 Le projet n'utilise **aucune CI hébergée** : lancez le script avant chaque commit.

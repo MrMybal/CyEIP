@@ -119,8 +119,9 @@ relay mode.
 Verified:
 
 - Windows x64 with clang-cl and MSVC (`tools/check.ps1`);
-- Linux x64, Ubuntu 24.04: Clang 18 with the full `tools/check.sh`, GCC 13 for
-  the build (warnings as errors) and the tests.
+- Linux x64, Ubuntu 24.04: the full `tools/check.sh` with Clang 18 and GCC 13,
+  the tests under AddressSanitizer, LeakSanitizer and UBSan (`linux-asan`), and
+  both fuzzers (`linux-fuzz`, 25 million inputs, no crash).
 
 **Not yet verified: macOS** — the code and presets target it, but
 `tools/check.sh` has not been run on a Mac.
@@ -139,6 +140,7 @@ bundled with Visual Studio 2022 is used automatically.
 ```sh
 tools/check.sh                    # Linux, macOS
 tools/check.sh -j 1               # one compile or link at a time (machines with 4 GB of RAM)
+tools/check.sh -p linux-asan --skip-isolation --skip-package   # tests under ASan + UBSan
 ```
 
 The project uses **no hosted CI**: run the check script before every commit.

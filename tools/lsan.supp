@@ -1,0 +1,6 @@
+# LeakSanitizer suppressions for the linux-asan preset (used by every ctest test).
+# Only leaks in third-party code belong here, each with the reason.
+
+# OpenSSL 3.5 allocates per-thread RCU data the first time a thread reads a certificate
+# and does not free it when the thread ends (240 bytes, once per thread).
+leak:ossl_rcu_read_lock
