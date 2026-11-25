@@ -22,21 +22,6 @@ const ModuleInfo &moduleInfo() {
 
 namespace {
 
-std::string envOr(const char *name) {
-#if defined(_MSC_VER)
-    char *buffer = nullptr;
-    std::size_t size = 0;
-    if (_dupenv_s(&buffer, &size, name) != 0 || !buffer)
-        return {};
-    std::string out(buffer);
-    std::free(buffer);
-    return out;
-#else
-    const char *v = std::getenv(name);
-    return v ? std::string(v) : std::string();
-#endif
-}
-
 std::string shapeName(Shape s) {
     switch (s) {
     case Shape::unary: return "unary";
@@ -172,27 +157,7 @@ struct CollectProduced final : detail::ResourceCodecContext {
 } // namespace
 
 std::string defaultCertificateDirectory(const std::string &appId) {
-    namespace fs = std::filesystem;
-    fs::path base;
-#if defined(_WIN32)
-    base = envOr("APPDATA");
-#elif defined(__APPLE__)
-    if (auto home = envOr("HOME"); !home.empty())
-        base = fs::path(home) / "Library" / "Application Support";
-#else
-    base = envOr("XDG_CONFIG_HOME");
-    if (base.empty())
-        if (auto home = envOr("HOME"); !home.empty())
-            base = fs::path(home) / ".config";
-#endif
-    if (base.empty()) {
-        std::error_code ec;
-        base = fs::temp_directory_path(ec);
-    }
-    std::string safe;
-    for (char c : appId)
-        safe += (std::isalnum(static_cast<unsigned char>(c)) || c == '.' || c == '-' || c == '_') ? c : '_';
-    return (base / "cyeip" / safe).string();
+    return net::defaultCertificateDirectory(appId);
 }
 
 struct Host::Impl : std::enable_shared_from_this<Host::Impl> {
@@ -297,7 +262,9 @@ struct Host::Impl : std::enable_shared_from_this<Host::Impl> {
             return;
         auto self = shared_from_this();
         reverseRetry = io->schedule(reverseDelay, [self] { self->connectReverse(); });
-        reverseDelay = std::min(reverseDelay * 2, std::chrono::milliseconds(30000));
+        // Capped below a client's connectWaitMs (10 s): a client started for one command
+        // waits that long for the host, and a failed dial costs next to nothing.
+        reverseDelay = std::min(reverseDelay * 2, std::chrono::milliseconds(5000));
     }
 };
 
@@ -327,9 +294,10 @@ public:
         else
             finalClose(Error{ErrorCode::connectionLost, reason});
     }
+    // The address of the last connection, also once it has closed (for messages).
     std::string remote() const {
-        auto c = currentConnection();
-        return c ? c->remoteAddress() : std::string("detached");
+        std::lock_guard lock(connMutex_);
+        return conn_ ? conn_->remoteAddress() : std::string("unknown address");
     }
     const std::string &sessionId() const { return sessionId_; }
 
@@ -480,6 +448,7 @@ private:
     }
 
     void reject(ErrorCode code, const std::string &message) {
+        refused_ = true;
         host_->rt.log(LogLevel::warning, "host: refused " + name() + ": " + message);
         send(net::makeFrame(net::MessageType::reject, 0, net::ErrorMeta{std::string(toString(code)), message}),
              net::Priority::control);
@@ -865,6 +834,8 @@ private:
         if (ready_)
             host_->publish(ConnectionState::disconnected, {},
                            name() + (bye_ ? " disconnected" : " disconnected: " + error.message));
+        else if (!refused_ && !closing_)
+            host_->rt.log(LogLevel::warning, "host: " + name() + " left before the handshake: " + error.message);
         const bool reverse = !host_->options.connectTo.empty() && via_.rfind("reverse", 0) == 0;
         auto host = host_;
         host->removeSession(shared_from_this());
@@ -886,6 +857,7 @@ private:
     std::atomic<bool> finalClosed_{false};
     bool bye_ = false;
     bool handedOver_ = false;
+    std::atomic<bool> refused_{false}; // reject() already said why
     std::string sessionId_, resumeKey_;
     // replay (docs/DESIGN.md, section 10.6)
     std::uint64_t outCount_ = 0;

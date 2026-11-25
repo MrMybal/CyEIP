@@ -366,6 +366,25 @@ CYEIP_TEST(net_host_unreachable_falls_back) {
     CYEIP_CHECK(job.provider() == "local");
 }
 
+// A job started right after addPeer(), before the network thread has even begun to
+// connect, waits for that connection instead of going straight to the fallback.
+CYEIP_TEST(net_job_started_before_connection_waits) {
+    cyeip::Runtime hostRt(options());
+    provideRemote(hostRt);
+    cyeip::host::Host host(hostRt, plainHost());
+    CYEIP_CHECK(host.start().ok());
+    for (int round = 0; round < 5; ++round) {
+        cyeip::Runtime rt(options());
+        rt.provide<Upper>([](const UpperRequest &r, cyeip::Emitter<Upper> &) { return UpperResult{r.text + " (local)"}; });
+        cyeip::peer::addPeer(rt, "box", plainPeer(host.port()));
+        rt.setDefaultRoute({"peer:box", {"local"}});
+        auto job = rt.start<Upper>({"now"});
+        auto r = job.wait(10s);
+        CYEIP_CHECK(r.ok() && r->text == "NOW (remote)");
+        CYEIP_CHECK(job.provider() == "peer:box");
+    }
+}
+
 CYEIP_TEST(net_tls_pinned_and_mismatch) {
     cyeip::Runtime hostRt(options());
     provideRemote(hostRt);

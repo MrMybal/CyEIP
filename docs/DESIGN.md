@@ -667,8 +667,12 @@ uniquement (CyEIP refuse d'écouter en clair sur une autre adresse sans
 ```
 
 L'app locale attend l'hôte ; l'hôte s'y connecte et se reconnecte tout seul en
-cas de coupure. L'app locale présente un certificat (auto-signé par défaut) dont
-l'hôte peut épingler l'empreinte (`--fingerprint`).
+cas de coupure (nouvel essai au plus toutes les 5 s, pour rester sous les 10 s
+qu'un job attend une connexion en cours). L'app locale présente un certificat
+(auto-signé par défaut) dont l'hôte peut épingler l'empreinte (`--fingerprint`) ;
+il est rangé dans le dossier de certificats de l'utilisateur
+(`defaultCertificateDirectory`, puis `peer-<nom>`), donc son empreinte ne change
+pas d'un lancement à l'autre. Un job démarré avant l'arrivée de l'hôte l'attend.
 
 ### 11.3 Pont (relay)
 

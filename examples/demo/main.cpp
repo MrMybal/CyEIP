@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <sstream>
 #include <thread>
@@ -119,7 +120,7 @@ void registerEngine(cyeip::Runtime &rt) {
 int usage() {
     std::fprintf(stderr, "usage: cyeip-demo [CyEIP options] <command>\n"
                          "commands:\n"
-                         "  generate <prompt>    stream words from the engine\n"
+                         "  generate <prompt> [words]   stream words from the engine (default 12, 80 ms each)\n"
                          "  wordcount <file>     send a file to the engine, get a report file back\n"
                          "  where                local-only capability (never remote)\n"
                          "  chat <message> --service <url> --model <name> [--api-key-env VAR]\n"
@@ -160,8 +161,15 @@ int main(int argc, char **argv) {
     const std::string command = args[0];
 
     if (command == "generate") {
-        std::string prompt = args.size() > 1 ? args[1] : "hello";
-        auto job = rt.start<demo::Generate>({prompt});
+        demo::GenerateRequest request;
+        request.prompt = args.size() > 1 ? args[1] : "hello";
+        if (args.size() > 2) {
+            const long words = std::strtol(args[2].c_str(), nullptr, 10);
+            if (words <= 0 || words > 100000)
+                return demo::usage();
+            request.words = static_cast<int>(words);
+        }
+        auto job = rt.start<demo::Generate>(request);
         job.onChunk([](const demo::GenerateChunk &c) {
             std::fputs(c.text.c_str(), stdout);
             std::fflush(stdout);
@@ -191,7 +199,7 @@ int main(int argc, char **argv) {
         });
         auto result = job.wait();
         if (!result) {
-            std::fprintf(stderr, "cyeip-demo: %s\n", result->report.empty() ? result.error().describe().c_str() : "");
+            std::fprintf(stderr, "cyeip-demo: %s\n", result.error().describe().c_str());
             return 1;
         }
         auto report = result->report.readAll();

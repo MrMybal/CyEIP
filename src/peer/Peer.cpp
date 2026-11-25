@@ -315,6 +315,11 @@ struct Peer::Impl : std::enable_shared_from_this<Peer::Impl> {
             want = true;
             status.attempt = 0;
             status.lastError.reset();
+            // Set now, not when the network thread gets to attempt(): a job started right
+            // after connect() must see a connection in progress (and wait connectWaitMs for
+            // it), not a disconnected peer that sends it straight to the fallback.
+            if (status.state == ConnectionState::disconnected || status.state == ConnectionState::failed)
+                status.state = options.listen.empty() ? ConnectionState::connecting : ConnectionState::listening;
         }
         io->post([self = shared_from_this()] { self->attempt(); });
     }
@@ -345,9 +350,13 @@ struct Peer::Impl : std::enable_shared_from_this<Peer::Impl> {
                 tls.enabled = options.tls;
                 tls.certFile = options.certFile;
                 tls.keyFile = options.keyFile;
-                tls.certDirectory = options.certDirectory.empty()
-                                        ? (rt.workDirectory() / ("peer-" + name)).string()
-                                        : options.certDirectory;
+                // Persistent, so that the fingerprint the host pins stays valid across runs.
+                tls.certDirectory =
+                    options.certDirectory.empty()
+                        ? (std::filesystem::path(net::defaultCertificateDirectory(rt.options().appId)) /
+                           ("peer-" + name))
+                              .string()
+                        : options.certDirectory;
                 if (tls.enabled && tls.certFile.empty()) {
                     auto files = net::ensureSelfSignedCertificate(tls.certDirectory, "cyeip-" + name);
                     if (files) {
@@ -374,7 +383,7 @@ struct Peer::Impl : std::enable_shared_from_this<Peer::Impl> {
                 {
                     std::lock_guard lock(mutex);
                     listenPort = listener->port();
-                    status.endpoint = "listening on " + listener->address() + (listener->secure() ? " (TLS)" : "");
+                    status.endpoint = listener->address() + (listener->secure() ? " (TLS)" : "");
                 }
             }
             std::string fp;

@@ -258,6 +258,10 @@ struct CertificateFiles {
 };
 CYEIP_API Result<CertificateFiles> ensureSelfSignedCertificate(const std::string &directory,
                                                                const std::string &commonName);
+// Per-user, per-application directory that keeps self-signed certificates across runs, so
+// that their fingerprint stays the same: %APPDATA%, ~/Library/Application Support or
+// $XDG_CONFIG_HOME (~/.config), then cyeip/<appId>.
+CYEIP_API std::string defaultCertificateDirectory(const std::string &appId);
 CYEIP_API Result<std::string> certificateFingerprint(const std::string &certFile);
 // Normalizes "sha256:ab:cd..." / "AB CD ..." / hex to "sha256:AB:CD:..." for comparison.
 CYEIP_API std::string normalizeFingerprint(std::string_view text);

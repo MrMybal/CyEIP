@@ -37,7 +37,7 @@ struct PeerOptions {
     // Reverse connection: TLS served to the dialing host.
     bool tls = true;
     std::string certFile, keyFile; // empty = self-signed in certDirectory
-    std::string certDirectory;     // default: <work directory>/peer-<name>
+    std::string certDirectory;     // default: net::defaultCertificateDirectory(appId)/peer-<name>
 
     bool autoConnect = true;
     std::uint32_t connectWaitMs = 10000;   // how long a job waits for a connection in progress

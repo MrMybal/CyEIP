@@ -95,6 +95,47 @@ Result<std::string> certificateFingerprint(const std::string &certFile) {
     return fingerprintOfX509(x.get());
 }
 
+namespace {
+std::string environment(const char *name) {
+#if defined(_MSC_VER)
+    char *buffer = nullptr;
+    std::size_t size = 0;
+    if (_dupenv_s(&buffer, &size, name) != 0 || !buffer)
+        return {};
+    std::string out(buffer);
+    std::free(buffer);
+    return out;
+#else
+    const char *v = std::getenv(name);
+    return v ? std::string(v) : std::string();
+#endif
+}
+} // namespace
+
+std::string defaultCertificateDirectory(const std::string &appId) {
+    namespace fs = std::filesystem;
+    fs::path base;
+#if defined(_WIN32)
+    base = environment("APPDATA");
+#elif defined(__APPLE__)
+    if (auto home = environment("HOME"); !home.empty())
+        base = fs::path(home) / "Library" / "Application Support";
+#else
+    base = environment("XDG_CONFIG_HOME");
+    if (base.empty())
+        if (auto home = environment("HOME"); !home.empty())
+            base = fs::path(home) / ".config";
+#endif
+    if (base.empty()) {
+        std::error_code ec;
+        base = fs::temp_directory_path(ec);
+    }
+    std::string safe;
+    for (char c : appId)
+        safe += (std::isalnum(static_cast<unsigned char>(c)) || c == '.' || c == '-' || c == '_') ? c : '_';
+    return (base / "cyeip" / safe).string();
+}
+
 Result<CertificateFiles> ensureSelfSignedCertificate(const std::string &directory, const std::string &commonName) {
     namespace fs = std::filesystem;
     std::error_code ec;

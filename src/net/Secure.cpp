@@ -18,6 +18,7 @@
 #include <openssl/rand.h>
 
 #include <array>
+#include <atomic>
 #include <bitset>
 #include <mutex>
 
@@ -165,9 +166,11 @@ std::string confirmation(const Keys &keys) {
 // A connection whose messages are sealed with AES-256-GCM.
 class SealedConnection final : public Connection, public std::enable_shared_from_this<SealedConnection> {
 public:
-    SealedConnection(std::shared_ptr<Connection> inner, const Key &sendKey, const Key &recvKey)
+    // peerUnproven: the other side has not yet shown that it knows the token (host side,
+    // until the first message opens).
+    SealedConnection(std::shared_ptr<Connection> inner, const Key &sendKey, const Key &recvKey, bool peerUnproven)
         : inner_(std::move(inner)), sendKey_(sendKey), recvKey_(recvKey), sendCtx_(EVP_CIPHER_CTX_new()),
-          recvCtx_(EVP_CIPHER_CTX_new()) {}
+          recvCtx_(EVP_CIPHER_CTX_new()), peerUnproven_(peerUnproven) {}
 
     void start(MessageHandler onMessage, CloseHandler onClose) override {
         std::weak_ptr<SealedConnection> weak = shared_from_this();
@@ -178,13 +181,21 @@ public:
                     return;
                 Bytes plain;
                 if (!self->open(sealed, plain)) {
-                    self->inner_->close("end-to-end decryption failed");
+                    self->inner_->close("end-to-end decryption failed: the client does not have the access token");
                     return;
                 }
+                self->peerUnproven_ = false;
                 onMessage(std::move(plain));
             },
-            [onClose = std::move(onClose)](const Error &e) {
-                if (onClose)
+            [weak, onClose = std::move(onClose)](const Error &e) {
+                if (!onClose)
+                    return;
+                auto self = weak.lock();
+                if (self && self->peerUnproven_)
+                    // A client with the wrong token detects it first and leaves without a word.
+                    onClose(Error{ErrorCode::unauthenticated,
+                                  "the client left the end-to-end handshake (wrong access token?): " + e.message});
+                else
                     onClose(e);
             });
     }
@@ -201,7 +212,7 @@ public:
 
     void close(const std::string &reason) override { inner_->close(reason); }
     bool isOpen() const override { return inner_->isOpen(); }
-    std::string remoteAddress() const override { return inner_->remoteAddress() + " (end-to-end encrypted)"; }
+    std::string remoteAddress() const override { return inner_->remoteAddress(); }
     bool secure() const override { return true; }
     std::string peerFingerprint() const override { return inner_->peerFingerprint(); }
 
@@ -295,6 +306,7 @@ private:
     std::uint64_t sendCounter_ = 0;
     std::uint64_t highest_ = 0;
     std::bitset<replayWindow> seen_;
+    std::atomic<bool> peerUnproven_;
 };
 
 struct Handshake {
@@ -370,7 +382,7 @@ void secureClient(IoThread &io, std::shared_ptr<Connection> inner, const std::st
                 return;
             }
             hs->finish(std::shared_ptr<Connection>(
-                std::make_shared<SealedConnection>(hs->conn, keys.clientToHost, keys.hostToClient)));
+                std::make_shared<SealedConnection>(hs->conn, keys.clientToHost, keys.hostToClient, false)));
         },
         [hs](const Error &e) {
             hs->finish(Error{ErrorCode::unavailable, "connection closed during the end-to-end handshake: " + e.message});
@@ -420,7 +432,7 @@ void secureServer(IoThread &io, std::shared_ptr<Connection> inner, const std::st
                 hs->finish(Error{ErrorCode::internal, "end-to-end key derivation failed"});
                 return;
             }
-            auto sealed = std::make_shared<SealedConnection>(hs->conn, keys.hostToClient, keys.clientToHost);
+            auto sealed = std::make_shared<SealedConnection>(hs->conn, keys.hostToClient, keys.clientToHost, true);
             // The accept goes out in clear, before the sealed connection takes over the handlers.
             hs->conn->sendFrame(makeFrame(MessageType::secureAccept, 0,
                                           SecureAcceptMeta{1, hex(myPublic.data(), myPublic.size()),

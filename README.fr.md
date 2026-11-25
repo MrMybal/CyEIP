@@ -42,7 +42,8 @@ L'exemple de code complet est dans le [README anglais](README.md#in-five-steps) 
 | Pont (aucun n'est joignable) | `monapp --serve --no-listen --relay wss://pont:8443 --relay-key …` | `monapp --relay wss://pont:8443 --room … --token …` |
 
 L'hôte affiche son jeton, l'empreinte de son certificat et, avec un pont, sa
-salle. Le jeton peut aussi venir de la variable d'environnement `CYEIP_TOKEN`.
+salle. En mode inversé, c'est l'application qui attend qui affiche l'empreinte à
+épingler ; elle ne change pas d'un lancement à l'autre. Le jeton peut aussi venir de la variable d'environnement `CYEIP_TOKEN`.
 Pour le mode pont, lancez `cyeip-relay --listen 0.0.0.0:8443 --key …` sur une
 petite machine publique.
 

@@ -69,7 +69,8 @@ int main(int argc, char **argv) {
 | Relay (neither is reachable) | `monapp --serve --no-listen --relay wss://relay:8443 --relay-key …` | `monapp --relay wss://relay:8443 --room … --token …` |
 
 The host prints its token, its certificate fingerprint and, with a relay, its
-room. The token may also come from the `CYEIP_TOKEN` environment variable. Run
+room. In reverse mode it is the waiting application that prints the fingerprint
+to pin; it stays the same from one run to the next. The token may also come from the `CYEIP_TOKEN` environment variable. Run
 `cyeip-relay --listen 0.0.0.0:8443 --key …` on any small public machine for the
 relay mode.
 
