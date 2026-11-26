@@ -27,3 +27,5 @@ write_basic_package_version_file("${CMAKE_CURRENT_BINARY_DIR}/CyEIPConfigVersion
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/CyEIPConfig.cmake" "${CMAKE_CURRENT_BINARY_DIR}/CyEIPConfigVersion.cmake"
         DESTINATION ${cyeip_config_dir})
 install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/CyEIP)
+install(DIRECTORY "${PROJECT_SOURCE_DIR}/Documentation"
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/CyEIP)

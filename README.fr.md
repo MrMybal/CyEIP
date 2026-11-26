@@ -1,126 +1,188 @@
-# CyEIP — Cy External Interface Protocol
+<table width="100%">
+  <tr>
+    <td width="300" align="left" valign="top">
+      <a href="Documentation/Documentation.html#/fr/overview">Manuel</a><br>
+      <a href="Documentation/Documentation.html#/fr/quickstart">Démarrage rapide</a><br>
+      <a href="Documentation/Documentation.html#/fr/api">API publique</a><br><br>
+      <sub>README</sub><br>
+      <a href="README.md">English</a> · <a href="README.fr.md">Français</a>
+    </td>
+    <td width="400" align="center" valign="middle">
+      <strong>Cy External Interface Protocol</strong><br>
+      <sub>C++20 · Local · Pair · Service</sub>
+    </td>
+    <td width="300" align="right" valign="top">
+      <p><sub>Licence de la bibliothèque</sub><br><a href="LICENSE"><strong>MIT</strong></a></p>
+      <p><sub>Version</sub><br><a href="VERSION.fr.md"><strong>0.1.0</strong></a><br><strong>EN DÉVELOPPEMENT</strong></p>
+      <p><sub>Windows · Linux<br>Preset macOS ; pas encore vérifié</sub></p>
+    </td>
+  </tr>
+</table>
 
-<sub>[English](README.md) · [Français](README.fr.md)</sub>
+<h1 align="center">CyEIP</h1>
 
-> **EN DÉVELOPPEMENT · 0.1.0** — les jalons M0 à M6 sont implémentés et testés
-> sous Windows et Linux. macOS n'est pas encore vérifié (voir [État](#état)).
+Une bibliothèque C++20 pour les développeurs souhaitant exécuter une même tâche typée dans un moteur local, dans une autre instance de leur application ou via un service externe, en conservant le même code d'appel.
 
-CyEIP est une bibliothèque C++20 (MIT) qui permet à une application de choisir
-**qui exécute chacune de ses tâches lourdes**, sans changer son code d'appel :
+> **EN DÉVELOPPEMENT · 0.1.0**
+>
+> Le runtime local, le protocole pair/hôte, le pont et l'adaptateur de discussion optionnel sont implémentés. Les contrats publics évoluent encore. Consultez les [notes de version et limites connues](VERSION.fr.md).
 
-- son propre moteur, dans le processus (**local**, le défaut) ;
-- **la même application** lancée sur une autre machine — PC du réseau, VPS,
-  Google Colab — via le protocole CyEIP (**pair**) ;
-- **un service externe**, par exemple une API compatible OpenAI (**service**).
+## Ce que fait CyEIP
 
-Le cœur ne connaît aucune capacité : chaque application déclare ses propres
-capacités, sa logique et, si besoin, ses propres fournisseurs. CyEIP fournit le
-mécanisme : routage avec repli, jobs en flux et annulables, transfert de
-fichiers, protocole réseau, TLS, jetons, pont. Il n'a pas d'interface et ne
-dépend ni de Dear ImGui ni de CyUI. La conception est dans
-[docs/DESIGN.md](docs/DESIGN.md).
+Votre application déclare ses capacités avec des structures C++ réfléchies et enregistre son moteur avec `provide<C>()`. Les appelants utilisent `start<C>()` et reçoivent un job typé. Les routes choisissent `local`, `peer:<name>` ou `service:<name>`, avec une liste explicite de replis.
 
-## En cinq étapes
+L'hôte distant est **la même application** lancée avec `--serve`. Il n'exécute que les capacités enregistrées admissibles. Un service externe utilise un adaptateur ; celui compatible OpenAI réalise le contrat optionnel `llm.chat` de `Std`. Core ne contient aucune capacité propre à une application.
 
-L'exemple de code complet est dans le [README anglais](README.md#in-five-steps) :
+CyEIP n'impose aucune interface graphique. Les gestionnaires locaux s'exécutent sur des workers ; les callbacks applicatifs s'exécutent lorsque l'application dépile ou distribue ses événements.
 
-1. déclarer une capacité avec de simples `struct` (sérialisées par nom de champ) ;
-2. enregistrer l'implémentation locale avec `rt.provide<C>(...)` ;
-3. la même application devient un hôte avec `--serve` ;
-4. l'appeler avec `rt.start<C>(requête)` : en local ou à distance, même code ;
-   les fichiers d'entrée partent vers l'hôte et les résultats reviennent ;
-5. dans une frame CyUI / ImGui : `rt.poll()`, puis lire `job.state()`,
-   `job.progress()`, `job.result()`.
+## Fonctionnalités
 
-## Joindre un hôte distant
+- **Contrats typés** : formes unitaires, flux serveur, flux client et bidirectionnels, versions et contraintes de placement.
+- **Jobs** : fragments incrémentaux, progression, annulation coopérative et flux d'entrée.
+- **Ressources** : fichiers et mémoire, adressage SHA-256, cache de l'hôte et téléchargement des sorties.
+- **Déploiement réseau** : connexions directes, tunnels TLS, connexions inversées et pont autonome.
+- **Protection du transport** : TLS, épinglage de certificat, jetons d'hôte et chiffrement de bout en bout via le pont.
+- **Reconnexion bornée** : reprise de session et rejeu durant le délai de conservation configuré de l'hôte.
+- **Services optionnels** : discussion textuelle via une API compatible OpenAI, par exemple un serveur local de modèles configuré séparément.
 
-| Mode | Hôte (la machine puissante) | Application (votre PC) |
-|---|---|---|
-| Direct (réseau local, VPS, port ouvert) | `monapp --serve --listen 0.0.0.0:7777` | `monapp --remote wss://hote:7777 --fingerprint sha256:… --token …` |
-| Tunnel (Colab, sans serveur) | `monapp --serve --listen 127.0.0.1:7777 --no-tls` + `cloudflared tunnel --url http://127.0.0.1:7777` | `monapp --remote https://xxxx.trycloudflare.com --token …` |
-| Inversé (votre PC est joignable) | `monapp --serve --no-listen --connect-to wss://mon-pc:7777 --fingerprint …` | `monapp --wait-host 0.0.0.0:7777 --token …` |
-| Pont (aucun n'est joignable) | `monapp --serve --no-listen --relay wss://pont:8443 --relay-key …` | `monapp --relay wss://pont:8443 --room … --token …` |
+### Une petite capacité locale
 
-L'hôte affiche son jeton, l'empreinte de son certificat et, avec un pont, sa
-salle. En mode inversé, c'est l'application qui attend qui affiche l'empreinte à
-épingler ; elle ne change pas d'un lancement à l'autre. Le jeton peut aussi venir de la variable d'environnement `CYEIP_TOKEN`.
-Pour le mode pont, lancez `cyeip-relay --listen 0.0.0.0:8443 --key …` sur une
-petite machine publique.
+Liez `CyEIP::Core` pour cet exemple complet :
 
-La recette complète pour Google Colab est dans le
-[README anglais](README.md#google-colab).
+```cpp
+#include <cyeip/Runtime.h>
+#include <cstdio>
 
-## Sécurité
+struct AddRequest { int left = 0; int right = 0; };
+struct AddResult { int sum = 0; };
+struct Add {
+    static constexpr std::string_view name = "myapp.add";
+    static constexpr cyeip::Version version = {1, 0};
+    static constexpr cyeip::Shape shape = cyeip::Shape::unary;
+    using Request = AddRequest;
+    using Result = AddResult;
+};
 
-- Chaque client doit présenter le **jeton d'accès** de l'hôte, comparé en temps
-  constant.
-- **TLS** partout sauf en boucle locale. Les certificats auto-signés sont
-  épinglés par empreinte, les certificats publics sont vérifiés avec les racines
-  du système. Un hôte refuse d'écouter en clair sur une adresse publique sans
-  `--insecure`.
-- Seules les capacités enregistrées avec `provide` et non `Placement::localOnly`
-  sont exposées (`--expose` restreint la liste). Aucun code n'est envoyé ni
-  exécuté.
-- Via un pont, les sessions sont **chiffrées de bout en bout** (X25519 +
-  AES-256-GCM, clés liées au jeton) : le pont ne voit que des données chiffrées
-  et ne peut pas s'interposer.
-- Le msgpack est validé avant décodage (les longueurs annoncées doivent tenir
-  dans le message), puis décodé vers les types déclarés ; une entrée malformée
-  est refusée. Les cibles de fuzzing sont dans `fuzz/`. Les fichiers sont rangés
-  sur l'hôte par empreinte, jamais à un chemin fourni par le client. Tailles,
-  clients et jobs sont limités.
-- Une coupure ne fait pas perdre les jobs en cours : l'hôte garde la session
-  60 s, le client se reconnecte et chacun rejoue ce que l'autre n'a pas reçu.
+int main() {
+    cyeip::Runtime runtime({.appId = "example.myapp", .appVersion = "1.0.0"});
+    runtime.provide<Add>([](const AddRequest& request, cyeip::Emitter<Add>&) {
+        return AddResult{request.left + request.right};
+    });
+    auto result = runtime.start<Add>({20, 22}).wait();
+    if (!result) {
+        std::fprintf(stderr, "%s\n", result.error().describe().c_str());
+        return 1;
+    }
+    std::printf("%d\n", result->sum);
+    return 0;
+}
+```
 
-## État
+Le [guide d'intégration](Documentation/Documentation.html#/fr/integration/example) ajoute une ligne de commande client/hôte complète. Pour une interface, appelez `runtime.poll()` à chaque frame au lieu d'attendre dans celle-ci.
 
-| Jalon | Contenu | État |
-|---|---|---|
-| M0 | CMake, presets, scripts de vérification locaux | terminé |
-| M1 | Cœur : capacités, runtime, routage avec repli, jobs, configuration JSON | terminé |
-| M2 | Protocole, hôte, pair, TLS et épinglage, jetons, reconnexion | terminé |
-| M3 | `llm.chat` optionnel + adaptateur compatible OpenAI (OpenAI, Ollama, vLLM…) | terminé |
-| M4 | Ressources : envoi par empreinte, cache de l'hôte, fichiers produits rapatriés | terminé |
-| M5 | Pont (`cyeip-relay`), connexion inversée, `cyeip::cli` | terminé |
-| M6 | Durcissement : validation msgpack, fuzzing, reprise des jobs après une coupure, chiffrement de bout en bout via le pont, ressources dans les résultats intermédiaires | terminé |
+---
 
-Vérifié :
+## Installation
 
-- Windows x64 avec clang-cl et MSVC (`tools/check.ps1`) ;
-- Linux x64, Ubuntu 24.04 : `tools/check.sh` complet avec Clang 18 et GCC 13,
-  les tests sous AddressSanitizer, LeakSanitizer et UBSan (`linux-asan`) et sous
-  ThreadSanitizer (`linux-tsan`), et les deux fuzzers (`linux-fuzz`, 25 millions d'entrées, aucun plantage).
-
-**Pas encore vérifié : macOS.** Le code et les presets le visent, mais
-`tools/check.sh` n'a pas encore été lancé sur un Mac.
-
-## Compilation
-
-Prérequis : CMake 3.25+, Ninja, un compilateur C++20 (Clang en référence, MSVC
-2022, GCC 12+) et [vcpkg](https://vcpkg.io) (`VCPKG_ROOT`), qui fournit
-reflect-cpp, Boost.Beast et OpenSSL d'après `vcpkg.json`. Sous Windows, le vcpkg
-livré avec Visual Studio 2022 est utilisé automatiquement.
+Compilez depuis ce dépôt source et liez les modules nécessaires à votre application. Prérequis : CMake 3.25+ pour les presets, Ninja, un compilateur C++20 et vcpkg. Clang est la référence ; MSVC 2022 et GCC 12+ sont pris en charge. Windows demande les outils C++ de Visual Studio ; le script trouve son vcpkg intégré. Sous Linux/macOS, définissez `VCPKG_ROOT`.
 
 ```powershell
-.\tools\check.ps1                 # Windows : configuration, compilation, tests, isolation des modules, find_package
+.\tools\check.ps1
+.\build\windows-clang\examples\Debug\cyeip-demo.exe generate "bonjour" 12
 ```
 
 ```sh
-tools/check.sh                    # Linux, macOS
-tools/check.sh -j 1               # une compilation ou édition de liens à la fois (machines à 4 Go de RAM)
-tools/check.sh -p linux-asan --skip-isolation --skip-package   # tests sous ASan + UBSan
-tools/check.sh -p linux-tsan --skip-isolation --skip-package   # tests sous ThreadSanitizer
+tools/check.sh
+./build/linux-clang/examples/Debug/cyeip-demo generate "bonjour" 12
 ```
 
-Le projet n'utilise **aucune CI hébergée** : lancez le script avant chaque commit.
+Les scripts configurent, compilent, testent, vérifient les modules isolés et consomment le paquet installé avec `find_package`. Le projet utilise des vérifications locales plutôt qu'une CI hébergée. macOS possède un preset mais reste non vérifié. Le [démarrage rapide](Documentation/Documentation.html#/fr/quickstart) précise chemins et prérequis.
 
-Fuzzing (Clang) : `cmake --preset windows-clang-fuzz` (ou `linux-fuzz`, avec
-AddressSanitizer), `cmake --build --preset windows-clang-fuzz-release`, puis
-`build/windows-clang-fuzz/fuzz/Release/cyeip-fuzz-frame -max_total_time=300` et
-`cyeip-fuzz-codec`.
+## Sources, compilation et bibliothèques nécessaires
 
-`examples/demo` est une application complète (`cyeip-demo`) pour essayer chaque mode.
+Le [manifeste vcpkg fixé](vcpkg.json) fournit reflect-cpp (MessagePack), Boost.Asio/Beast et OpenSSL. Un projet parent utilisant `add_subdirectory()` fournit sa propre chaîne de dépendances.
+
+```cmake
+set(CYEIP_MODULES "Core;Cli" CACHE STRING "" FORCE)
+add_subdirectory(external/CyEIP)
+add_executable(myapp main.cpp)
+target_compile_features(myapp PRIVATE cxx_std_20)
+target_link_libraries(myapp PRIVATE CyEIP::CyEIP)
+```
+
+| Cible | Rôle | Dépendances CyEIP |
+| --- | --- | --- |
+| `CyEIP::Core` | Runtime, contrats, routage, jobs, ressources, configuration JSON | Aucune |
+| `CyEIP::Std` | Contrat optionnel `llm.chat` | Core |
+| `CyEIP::Net` | Protocole, WebSockets, TLS, pont et chiffrement | Core |
+| `CyEIP::Peer` | Fournisseur distant pour les appelants | Net |
+| `CyEIP::Host` | Exposition des implémentations locales de l'application | Net |
+| `CyEIP::OpenAI` | Adaptateur de discussion textuelle compatible OpenAI | Std, Net |
+| `CyEIP::Cli` | Options communes, messages de connexion et boucle hôte | Peer, Host |
+| `CyEIP::CyEIP` | Tous les modules activés et leurs macros de disponibilité | Modules choisis |
+
+`cyeip-demo` illustre l'exécution locale, par pair et par service. `cyeip-relay` est un pont réseau distinct. Les dépendances de modules s'ajoutent automatiquement. Le paquet installé expose les mêmes cibles de bibliothèque.
+
+<details>
+<summary>Autres compilateurs, petites machines et sanitizers</summary>
+
+```powershell
+.\tools\check.ps1 -Preset windows-msvc -Config Release
+```
+
+```sh
+tools/check.sh -j 1
+tools/check.sh -p linux-gcc
+tools/check.sh -p linux-asan --skip-isolation --skip-package
+tools/check.sh -p linux-tsan --skip-isolation --skip-package
+```
+
+Les cibles Clang libFuzzer sont disponibles avec `windows-clang-fuzz` et `linux-fuzz`. Ce sont des outils de développement, pas des dépendances d'exécution de l'application.
+
+</details>
+
+## Exécuter un travail sur une autre machine
+
+| Mode | Connexion | Guide |
+| --- | --- | --- |
+| Direct | Le client rejoint un hôte TLS | [Connexion directe TLS](Documentation/Documentation.html#/fr/network/direct) |
+| Tunnel | Un tunnel TLS public rejoint la boucle locale de l'hôte | [Tunnel / notebooks](Documentation/Documentation.html#/fr/network/tunnel) |
+| Inversé | L'hôte rejoint un client en attente | [Connexion inversée](Documentation/Documentation.html#/fr/network/reverse) |
+| Pont | Les deux rejoignent `cyeip-relay` | [Pont](Documentation/Documentation.html#/fr/network/relay) |
+
+Les clients doivent connaître le jeton de l'hôte. Épinglez les certificats auto-signés du point que vous joignez. L'hôte conserve les sessions déconnectées 60 secondes par défaut ; la reprise est bornée et ne survit pas à son redémarrage. Un repli local peut exécuter le job si le pair est indisponible : vérifiez son fournisseur lors du diagnostic.
+
+---
 
 ## Licence
 
-[MIT](LICENSE).
+CyEIP est sous **[licence MIT](LICENSE)**. Copyright (c) 2026 Cyberalien. Conservez les notices de copyright et d'autorisation lors de la redistribution du logiciel.
+
+### Bibliothèques tierces
+
+| Bibliothèque · sources | Licence · texte | Utilisation / périmètre |
+| --- | --- | --- |
+| [reflect-cpp 0.20.0](https://github.com/getml/reflect-cpp) | [MIT](.CyDocBuild/assets/notices/reflect-cpp.txt) | Réflexion publique et sérialisation ; tous les modules |
+| [MessagePack C 6.1.0](https://github.com/msgpack/msgpack-c) | [Boost Software License 1.0](.CyDocBuild/assets/notices/msgpack-c.txt) | Backend de sérialisation de reflect-cpp |
+| [CTRE 3.10.0](https://github.com/hanickadot/compile-time-regular-expressions) | [Apache 2.0](.CyDocBuild/assets/notices/ctre.txt) | Dépendance de compilation transitive |
+| [Boost 1.88.0](https://www.boost.org/) | [Boost Software License 1.0](.CyDocBuild/assets/notices/boost.txt) | Asio, Beast et bibliothèques associées ; modules réseau |
+| [OpenSSL 3.5.2](https://www.openssl.org/) | [Apache 2.0 et notices](.CyDocBuild/assets/notices/openssl.txt) | TLS et cryptographie ; modules réseau |
+| [CyDoc 0.1.0](https://github.com/MrMybal/CyDoc) | [MIT](.CyDocBuild/assets/notices/cydoc.txt) | Lecteur et génération de documentation |
+| [Marked](https://github.com/markedjs/marked), [Prism](https://prismjs.com/), [esbuild](https://github.com/evanw/esbuild) | [MIT](.CyDocBuild/assets/notices/marked.txt), [MIT](.CyDocBuild/assets/notices/prism.txt), [MIT](.CyDocBuild/assets/notices/esbuild.txt) | Compilation, coloration et assemblage de la documentation |
+
+Cet index correspond à la résolution installée du manifeste. Conservez les notices complètes de tous les composants distribués. Les conditions des services, modèles, compilateurs et composants système sont distinctes de la licence MIT de CyEIP.
+
+## Références et liens
+
+- [Manuel français](Documentation/Documentation.html#/fr/overview) · [Manuel anglais](Documentation/Documentation.html#/en/overview) : ouvrez le HTML local avec son dossier `DocData/` complet.
+- [Notes de version](VERSION.fr.md) · [Dépannage](Documentation/Documentation.html#/fr/troubleshooting).
+- [Document de conception](docs/DESIGN.md) — conception originale en français ; le manuel décrit l'utilisation publique actuelle.
+- [Démonstration complète](examples/demo/main.cpp) · [En-têtes publics](include/cyeip).
+
+<details>
+<summary><strong>AI Usage</strong></summary>
+
+- [Instructions du projet](AGENTS.md) — règles du dépôt et points d'entrée des vérifications locales.
+- [Guide de documentation pour les agents](Documentation/DocAI.md) — structure du lecteur généré et routes des pages.
+
+</details>

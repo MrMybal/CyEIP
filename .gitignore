@@ -31,3 +31,14 @@ cyeip.local.json
 *.tmp
 .DS_Store
 Thumbs.db
+
+# Documentation tooling and private previews
+/.CyDocBuild/node_modules/
+/.CyDocBuild/.npm-cache/
+/.CyDocBuild/internal/
+
+# Local assistant configuration
+.claude/
+claude/
+CLAUDE.md
+CLAUDE.local.md
