@@ -3,9 +3,12 @@ id: services
 title: Connecter un service de discussion
 description: Router le contrat optionnel llm.chat vers une API compatible OpenAI.
 section: Déploiement
+order: 9
+sourceRevision: 2
 parent: network
-order: 21
-sourceRevision: 1
+kind: guide
+previous: network
+next: cli
 ---
 
 ## Activer l'adaptateur {#adapter}

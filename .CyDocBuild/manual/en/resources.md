@@ -3,9 +3,12 @@ id: resources
 title: Transfer files and binary data
 description: Use Resource fields for uploads, cached inputs and downloaded job outputs.
 section: Development
-parent: integration
-order: 14
-revision: 1
+order: 5
+revision: 2
+parent: capabilities
+kind: guide
+previous: jobs
+next: routing
 ---
 
 ## Put resources in typed payloads {#inputs}

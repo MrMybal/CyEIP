@@ -3,9 +3,12 @@ id: services
 title: Connect a chat service
 description: Route the optional llm.chat contract to an OpenAI-compatible endpoint.
 section: Deployment
+order: 9
+revision: 2
 parent: network
-order: 21
-revision: 1
+kind: guide
+previous: network
+next: cli
 ---
 
 ## Enable the adapter {#adapter}

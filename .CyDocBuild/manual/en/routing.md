@@ -3,9 +3,12 @@ id: routing
 title: Routing and JSON configuration
 description: Select providers, define fallback routes and resolve secrets from the environment.
 section: Development
+order: 6
+revision: 2
 parent: integration
-order: 13
-revision: 1
+kind: guide
+previous: resources
+next: engine-integration
 ---
 
 ## Select a provider {#selection}

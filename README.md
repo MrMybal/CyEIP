@@ -167,13 +167,16 @@ CyEIP is licensed under the **[MIT License](LICENSE)**. Copyright (c) 2026 Cyber
 | [CTRE 3.10.0](https://github.com/hanickadot/compile-time-regular-expressions) | [Apache 2.0](.CyDocBuild/assets/notices/ctre.txt) | Transitive compile-time dependency |
 | [Boost 1.88.0](https://www.boost.org/) | [Boost Software License 1.0](.CyDocBuild/assets/notices/boost.txt) | Asio, Beast and supporting libraries; network modules |
 | [OpenSSL 3.5.2](https://www.openssl.org/) | [Apache 2.0 and notices](.CyDocBuild/assets/notices/openssl.txt) | TLS and cryptography; network modules |
-| [CyDoc 0.1.0](https://github.com/MrMybal/CyDoc) | [MIT](.CyDocBuild/assets/notices/cydoc.txt) | Documentation reader and generation |
+| [CyDoc 0.2.0](https://github.com/MrMybal/CyDoc) | [MIT](.CyDocBuild/assets/notices/cydoc.txt) | Documentation reader and generation |
 | [Marked](https://github.com/markedjs/marked), [Prism](https://prismjs.com/), [esbuild](https://github.com/evanw/esbuild) | [MIT](.CyDocBuild/assets/notices/marked.txt), [MIT](.CyDocBuild/assets/notices/prism.txt), [MIT](.CyDocBuild/assets/notices/esbuild.txt) | Documentation compilation, highlighting and bundling |
 
 This index reflects the installed manifest resolution. Retain the complete notices for all components you distribute. Service, model, compiler and system runtime terms are separate from CyEIP's MIT license.
 
 ## References and links
 
+The offline manual uses CyDoc 0.2.0. Start with [build and first jobs](Documentation/Documentation.html#/en/quickstart), follow [C++ integration](Documentation/Documentation.html#/en/integration), or jump to [connection diagnostics](Documentation/Documentation.html#/en/troubleshooting/diagnosis). The reader includes a topic tree, search, a module graph and a guided reading path. Copy the complete `Documentation/` folder and open `Documentation.html` directly; reading needs no Node.js or server.
+
+- [Implementation guide for AI and compute applications](Documentation/Documentation.html#/en/engine-integration) · [Runnable engine reference](examples/engine-reference/README.md).
 - [English manual](Documentation/Documentation.html#/en/overview) · [French manual](Documentation/Documentation.html#/fr/overview): open the local HTML file with its complete `DocData/` directory.
 - [Version notes](VERSION.md) · [Troubleshooting](Documentation/Documentation.html#/en/troubleshooting).
 - [Design document](docs/DESIGN.md) — original French design; the manual describes the current public usage.

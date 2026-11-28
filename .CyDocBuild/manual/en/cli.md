@@ -3,9 +3,12 @@ id: cli
 title: Command-line reference
 description: Shared client and host flags, demo commands and relay options.
 section: Deployment
+order: 10
+revision: 2
 parent: network
-order: 22
-revision: 1
+kind: guide
+previous: services
+next: api
 ---
 
 ## Shared application options {#shared}

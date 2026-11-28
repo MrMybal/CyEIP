@@ -1,0 +1,14 @@
+{
+  "cyeip": 1,
+  "services": {
+    "local-api": {
+      "adapter": "openai",
+      "baseUrl": "http://localhost:11434/v1",
+      "model": "llama3.2"
+    }
+  },
+  "capabilities": {
+    "llm.chat": { "provider": "service:local-api", "fallback": [] }
+  },
+  "default": { "provider": "local", "fallback": [] }
+}

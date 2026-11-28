@@ -3,8 +3,11 @@ id: license
 title: MIT license and dependencies
 description: Understand CyEIP's MIT license and find the separate third-party notices.
 section: Reference
-order: 30
-revision: 1
+order: 13
+revision: 2
+kind: guide
+previous: troubleshooting
+next:
 ---
 
 ## CyEIP is MIT-licensed {#mit}
@@ -29,12 +32,12 @@ Versions above identify the project's installed manifest resolution used for thi
 
 | Component / source | License / notice | Use and scope |
 | --- | --- | --- |
-| [CyDoc](https://github.com/MrMybal/CyDoc) 0.1.0 | [MIT](doc:license#cydoc) | Documentation reader and generation toolchain |
+| [CyDoc](https://github.com/MrMybal/CyDoc) 0.2.0 | [MIT](doc:license#cydoc) | Documentation reader and generation toolchain |
 | [Marked](https://github.com/markedjs/marked) | [MIT](doc:license#marked) | Markdown compilation during generation |
 | [Prism](https://prismjs.com/) | [MIT](doc:license#prism) | Code highlighting during generation |
 | [esbuild](https://github.com/evanw/esbuild) | [MIT](doc:license#esbuild) | Reader bundling during generation |
 
-The exported reader includes its generated notices and local assets. No optional image/video/mesh engine is enabled in this text-and-diagram manual. The tables index the principal components; preserve all notices included with an actual binary or documentation distribution.
+The exported reader includes its generated notices and local assets. Only the graph reader is enabled for the module map; static diagrams need no optional reader. No image/video/mesh engine is included. The tables index the principal components; preserve all notices included with an actual binary or documentation distribution.
 
 ## Complete MIT license {#mit-text}
 

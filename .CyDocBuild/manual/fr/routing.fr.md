@@ -3,9 +3,12 @@ id: routing
 title: Routage et configuration JSON
 description: Choisir les fournisseurs, définir les replis et lire les secrets dans l'environnement.
 section: Développement
+order: 6
+sourceRevision: 2
 parent: integration
-order: 13
-sourceRevision: 1
+kind: guide
+previous: resources
+next: engine-integration
 ---
 
 ## Choisir un fournisseur {#selection}

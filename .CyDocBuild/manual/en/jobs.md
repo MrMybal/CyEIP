@@ -3,9 +3,12 @@ id: jobs
 title: Jobs, streaming and events
 description: Deliver events on your application thread, cancel work and exchange stream inputs.
 section: Development
-parent: integration
-order: 12
-revision: 1
+order: 4
+revision: 2
+parent: capabilities
+kind: guide
+previous: capabilities
+next: resources
 ---
 
 ## Drive the event queue {#events}
@@ -27,6 +30,10 @@ if (job.finished()) {
 ```
 
 `MyStream`, `showText` and `updateProgress` stand for your contract and UI functions. The [integration example](doc:integration#example) is a complete buildable program.
+
+```diagram
+{"type":"sequence","title":"Deliver a streamed job","description":"Workers produce events; the application loop delivers callbacks.","actors":[{"id":"app","label":"Application / UI"},{"id":"runtime","label":"Runtime"},{"id":"worker","label":"Local engine"}],"messages":[{"from":"app","to":"runtime","label":"start<C>()"},{"from":"runtime","to":"worker","label":"provide<C>() handler"},{"from":"worker","to":"runtime","label":"chunk / progress","reply":true},{"from":"app","to":"runtime","label":"poll()"},{"from":"runtime","to":"app","label":"onChunk / onProgress","reply":true},{"from":"worker","to":"runtime","label":"Result<T>","reply":true},{"from":"app","to":"runtime","label":"poll()"},{"from":"runtime","to":"app","label":"onDone","reply":true}]}
+```
 
 ## Read results and state {#results}
 

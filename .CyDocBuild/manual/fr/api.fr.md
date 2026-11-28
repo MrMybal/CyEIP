@@ -2,10 +2,12 @@
 id: api
 title: Référence de l'API publique
 description: Retrouver les points d'entrée du runtime, des jobs, des ressources, des pairs et de l'hôte.
-section: Développement
-parent: integration
-order: 15
-sourceRevision: 1
+section: Référence
+order: 11
+sourceRevision: 2
+kind: api
+previous: cli
+next: troubleshooting
 ---
 
 ## Runtime et contrats {#runtime}

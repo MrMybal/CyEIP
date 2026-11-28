@@ -3,9 +3,12 @@ id: capabilities
 title: Declare capabilities
 description: Define reflected contracts, stream shapes, versions and exposure rules.
 section: Development
+order: 3
+revision: 2
 parent: integration
-order: 11
-revision: 1
+kind: guide
+previous: integration
+next: jobs
 ---
 
 ## A contract belongs to the application {#contract}

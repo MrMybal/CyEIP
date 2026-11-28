@@ -2,10 +2,12 @@
 id: api
 title: Public API reference
 description: Find the principal runtime, job, resource, peer and host entry points.
-section: Development
-parent: integration
-order: 15
-revision: 1
+section: Reference
+order: 11
+revision: 2
+kind: api
+previous: cli
+next: troubleshooting
 ---
 
 ## Runtime and contracts {#runtime}

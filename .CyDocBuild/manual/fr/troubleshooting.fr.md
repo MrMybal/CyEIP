@@ -2,29 +2,34 @@
 id: troubleshooting
 title: Dépannage et limites
 description: Diagnostiquer les problèmes de connexion, routage, callbacks et compilation.
-section: Déploiement
-parent: network
-order: 23
-sourceRevision: 1
+section: Référence
+order: 12
+sourceRevision: 2
+kind: guide
+previous: api
+next: license
 ---
 
 ## Commencer par le fournisseur {#diagnosis}
 
 Lancez `cyeip-demo status` avec les mêmes options de pair/configuration, ou consultez `Runtime::resolve()`, `status()`, `providers()` et les événements de connexion. Ajoutez `--verbose` pour les transitions intermédiaires. Une commande réussie peut avoir utilisé le repli local ; vérifiez son fournisseur avant de conclure que l'hôte distant a travaillé.
 
-| Symptôme | Vérification |
-| --- | --- |
-| Le job s'exécute localement | Pair indisponible, contrat non exposé ou connexion dépassant `connectWaitMs` ; vérifier le repli |
-| `unauthenticated` | Jetons différents ou variable d'environnement absente |
-| Échec de vérification TLS | Épingler le certificat du point joint ; client en attente en mode inversé, pont en mode pont |
-| `permissionDenied` | Identité applicative différente ou capacité non exposée |
-| `versionMismatch` | Versions du protocole ou versions majeures des capacités différentes |
-| `resourceExhausted` | Limites clients/jobs/trames/ressources/cache, disque et mémoire disponibles |
-| L'interface ne reçoit pas de callbacks | Appeler `poll()` dans la boucle applicative ou installer un dispatcher |
-| `wait` retourne `timeout` mais le travail continue | Une attente bornée n'annule pas ; appeler `cancel()` si nécessaire |
-| Pair/service JSON introuvable | Installer la fabrique de fournisseur appropriée avant le chargement |
+| Symptôme | Vérification et solution | Signe de réussite |
+| --- | --- | --- |
+| Le job reste local | Vérifiez hôte actif, adresse/jeton et contrat exposé. Examinez le repli ; [imposez un fournisseur](doc:routing#selection) pour un contrôle strict. | `job.provider()` ou le résumé CLI indique le pair voulu. |
+| `unauthenticated` | Définissez le même jeton d'hôte des deux côtés et vérifiez la résolution des variables d'environnement. | La connexion est prête et le job tourne sur le pair. |
+| Échec de vérification TLS | Épinglez le certificat du point joint : hôte en mode direct, client en attente en mode inversé, pont en mode pont. Comparez son empreinte à sa sortie. | TLS se connecte sans désactiver la vérification. |
+| `permissionDenied` | Faites correspondre `appId` et exposez la capacité sur l'hôte ; gardez les opérations locales en local. | Le contrat distant prévu est disponible. |
+| `versionMismatch` | Déployez des versions compatibles du protocole et des versions majeures des capacités. | Le pair accepte le contrat. |
+| `resourceExhausted` | Identifiez la limite clients/jobs/trames/ressources/cache et le disque/la mémoire disponibles. Réduisez la charge ou adaptez la [limite hôte](doc:resources#limits). | Une charge respectant le budget configuré aboutit. |
+| Aucun callback dans l'interface | Appelez `poll()` sur le thread applicatif ou postez les événements via son dispatcher. Consultez les [événements](doc:jobs#events). | Les callbacks de fragments, progression et fin mettent l'interface à jour. |
+| `wait` retourne `timeout` mais le travail continue | Appelez `cancel()` si vous voulez arrêter ; le moteur doit consulter l'annulation. | Le gestionnaire s'arrête et le job se termine ; une attente bornée seule ne l'arrête pas. |
+| Pair/service JSON introuvable | Installez la fabrique correspondante avant la configuration et vérifiez l'erreur retournée. | Le fournisseur apparaît dans `providers()` et peut être choisi. |
+| Le cache des modèles ou les résultats disparaissent | Réservez à `workDirectory` un dossier dédié jetable ; stockez poids et résultats conservés ailleurs. Consultez les [fichiers moteur](doc:engine-integration#resources). | La fermeture du runtime préserve les fichiers stockés séparément. |
 
 ## Problèmes de compilation {#build}
+
+Commencez par la première erreur du compilateur/de configuration plutôt que la dernière cible en échec. **Résultat attendu :** le script local termine et le programme consommant le paquet par `find_package` s'exécute.
 
 Utilisez `tools/check.ps1` sous Windows pour charger l'environnement Visual Studio et son vcpkg. Gardez des jeux d'outils MSVC compatibles entre dépendances et application. Sous Linux, réduisez le parallélisme avec `tools/check.sh -j 1` si la mémoire manque. Si votre code inclut Boost à côté d'implémentations CyEIP, harmonisez les définitions Asio/Beast ; leur mélange peut violer la règle de définition unique.
 

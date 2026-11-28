@@ -167,13 +167,16 @@ CyEIP est sous **[licence MIT](LICENSE)**. Copyright (c) 2026 Cyberalien. Conser
 | [CTRE 3.10.0](https://github.com/hanickadot/compile-time-regular-expressions) | [Apache 2.0](.CyDocBuild/assets/notices/ctre.txt) | Dépendance de compilation transitive |
 | [Boost 1.88.0](https://www.boost.org/) | [Boost Software License 1.0](.CyDocBuild/assets/notices/boost.txt) | Asio, Beast et bibliothèques associées ; modules réseau |
 | [OpenSSL 3.5.2](https://www.openssl.org/) | [Apache 2.0 et notices](.CyDocBuild/assets/notices/openssl.txt) | TLS et cryptographie ; modules réseau |
-| [CyDoc 0.1.0](https://github.com/MrMybal/CyDoc) | [MIT](.CyDocBuild/assets/notices/cydoc.txt) | Lecteur et génération de documentation |
+| [CyDoc 0.2.0](https://github.com/MrMybal/CyDoc) | [MIT](.CyDocBuild/assets/notices/cydoc.txt) | Lecteur et génération de documentation |
 | [Marked](https://github.com/markedjs/marked), [Prism](https://prismjs.com/), [esbuild](https://github.com/evanw/esbuild) | [MIT](.CyDocBuild/assets/notices/marked.txt), [MIT](.CyDocBuild/assets/notices/prism.txt), [MIT](.CyDocBuild/assets/notices/esbuild.txt) | Compilation, coloration et assemblage de la documentation |
 
 Cet index correspond à la résolution installée du manifeste. Conservez les notices complètes de tous les composants distribués. Les conditions des services, modèles, compilateurs et composants système sont distinctes de la licence MIT de CyEIP.
 
 ## Références et liens
 
+Le manuel hors ligne utilise CyDoc 0.2.0. Commencez par la [compilation et les premiers jobs](Documentation/Documentation.html#/fr/quickstart), suivez l'[intégration C++](Documentation/Documentation.html#/fr/integration) ou ouvrez le [diagnostic des connexions](Documentation/Documentation.html#/fr/troubleshooting/diagnosis). Le lecteur propose un arbre de sujets, une recherche, un graphe des modules et un parcours guidé. Copiez tout le dossier `Documentation/` puis ouvrez directement `Documentation.html` ; la lecture ne demande ni Node.js ni serveur.
+
+- [Guide d'implémentation pour les applications IA et de calcul](Documentation/Documentation.html#/fr/engine-integration) · [Référence moteur exécutable](examples/engine-reference/README.fr.md).
 - [Manuel français](Documentation/Documentation.html#/fr/overview) · [Manuel anglais](Documentation/Documentation.html#/en/overview) : ouvrez le HTML local avec son dossier `DocData/` complet.
 - [Notes de version](VERSION.fr.md) · [Dépannage](Documentation/Documentation.html#/fr/troubleshooting).
 - [Document de conception](docs/DESIGN.md) — conception originale en français ; le manuel décrit l'utilisation publique actuelle.

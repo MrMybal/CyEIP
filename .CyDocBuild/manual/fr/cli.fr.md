@@ -3,9 +3,12 @@ id: cli
 title: Référence de la ligne de commande
 description: Options communes du client et de l'hôte, commandes de démonstration et pont.
 section: Déploiement
+order: 10
+sourceRevision: 2
 parent: network
-order: 22
-sourceRevision: 1
+kind: guide
+previous: services
+next: api
 ---
 
 ## Options communes de l'application {#shared}

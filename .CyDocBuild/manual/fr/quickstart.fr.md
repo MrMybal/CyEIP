@@ -3,12 +3,17 @@ id: quickstart
 title: Compiler et essayer CyEIP
 description: Compiler la bibliothèque et essayer les flux et les transferts de fichiers.
 section: Démarrer
-parent: overview
 order: 1
-sourceRevision: 1
+sourceRevision: 2
+parent: overview
+kind: guide
+previous: overview
+next: integration
 ---
 
 ## Prérequis {#requirements}
+
+**Objectif :** compiler CyEIP, lancer un premier job local en flux et obtenir un résultat fichier. Exécutez les commandes depuis la racine du dépôt. Choisissez la section Windows ou Unix, puis passez à **Lancer la démonstration**.
 
 Utilisez CMake 3.25 ou ultérieur pour les presets fournis, Ninja, un compilateur C++20 et vcpkg. Clang est le compilateur de référence ; le projet prend aussi en charge MSVC 2022 et GCC 12+. Sous Windows, installez les outils C++ de Visual Studio. Le script Windows trouve automatiquement le vcpkg livré avec Visual Studio. Sur les autres systèmes, définissez `VCPKG_ROOT` vers votre installation de vcpkg.
 
@@ -44,6 +49,10 @@ cmake --build --preset linux-clang-release
 ```
 
 ## Lancer la démonstration {#demo}
+
+```steps
+{"items":[{"title":"Lancer un job local en flux","body":"Exécutez la commande `generate` ci-dessous avec 12 mots.","result":"Les mots arrivent progressivement. Le résumé final indique le fournisseur `local`.","troubleshooting":"Si l'exécutable manque, terminez la compilation de la configuration choisie. Consultez les [solutions de compilation](doc:troubleshooting#build)."},{"title":"Envoyer un fichier et lire son rapport","body":"Créez l'entrée de trois mots, puis lancez `wordcount` comme indiqué ci-dessous.","result":"La sortie annonce trois mots et affiche la ressource de rapport produite.","troubleshooting":"Le fichier d'entrée doit exister relativement au répertoire courant du terminal."},{"title":"Déplacer le même job sur un hôte","body":"Suivez le [tutoriel de boucle locale à deux terminaux](doc:network#loopback).","result":"La même génération indique le fournisseur `peer:remote`.","troubleshooting":"Un job réussi peut avoir utilisé le repli local. Vérifiez le fournisseur réel et le [tableau de diagnostic](doc:troubleshooting#diagnosis)."}]}
+```
 
 Les exécutables Windows Debug se trouvent dans `build/windows-clang/examples/Debug/` ; ceux de Linux Release dans `build/linux-clang/examples/Release/`. Le pont se trouve dans le dossier `Debug/` ou `Release/` à la racine du répertoire de compilation correspondant.
 

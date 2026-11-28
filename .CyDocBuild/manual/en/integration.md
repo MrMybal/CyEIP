@@ -3,11 +3,16 @@ id: integration
 title: Integrate the C++ library
 description: Link selected modules and build a complete local or remote application.
 section: Development
-order: 10
-revision: 1
+order: 2
+revision: 3
+kind: guide
+previous: quickstart
+next: capabilities
 ---
 
 ## Add the source tree {#cmake}
+
+For an existing model or compute engine, follow the [engine implementation guide](doc:engine-integration), including model lifetime, GPU scheduling, UI callbacks and a runnable reference application.
 
 Place CyEIP under `external/CyEIP`. Your parent project supplies the dependency toolchain; adding the subdirectory does not initialize vcpkg for the parent.
 

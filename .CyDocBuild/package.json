@@ -4,13 +4,16 @@
   "private": true,
   "type": "module",
   "license": "MIT",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "cydoc build cydoc.config.json",
     "check": "cydoc check cydoc.config.json",
+    "verify": "npm run check && node verify-export.mjs",
     "preview:readme": "node preview-readme.mjs"
   },
   "dependencies": {
-    "cydoc": "file:vendor/cydoc-0.1.0.tgz"
+    "cydoc": "file:vendor/cydoc-0.2.0.tgz"
   }
 }

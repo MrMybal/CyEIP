@@ -3,8 +3,11 @@ id: license
 title: Licence MIT et dépendances
 description: Comprendre la licence MIT de CyEIP et retrouver les notices tierces distinctes.
 section: Référence
-order: 30
-sourceRevision: 1
+order: 13
+sourceRevision: 2
+kind: guide
+previous: troubleshooting
+next:
 ---
 
 ## CyEIP est sous licence MIT {#mit}
@@ -29,12 +32,12 @@ Ces versions identifient la résolution du manifeste installée dans le projet p
 
 | Composant / sources | Licence / notice | Utilisation et périmètre |
 | --- | --- | --- |
-| [CyDoc](https://github.com/MrMybal/CyDoc) 0.1.0 | [MIT](doc:license#cydoc) | Lecteur de documentation et outils de génération |
+| [CyDoc](https://github.com/MrMybal/CyDoc) 0.2.0 | [MIT](doc:license#cydoc) | Lecteur de documentation et outils de génération |
 | [Marked](https://github.com/markedjs/marked) | [MIT](doc:license#marked) | Compilation du Markdown lors de la génération |
 | [Prism](https://prismjs.com/) | [MIT](doc:license#prism) | Coloration du code lors de la génération |
 | [esbuild](https://github.com/evanw/esbuild) | [MIT](doc:license#esbuild) | Assemblage du lecteur lors de la génération |
 
-Le lecteur exporté inclut ses notices générées et ses ressources locales. Aucun moteur optionnel d'image, vidéo ou maillage n'est activé dans ce manuel de textes et de schémas. Les tableaux indexent les composants principaux ; conservez toutes les notices accompagnant les binaires ou la documentation réellement distribués.
+Le lecteur exporté inclut ses notices générées et ses ressources locales. Seul le lecteur de graphes est activé pour la carte des modules ; les schémas statiques ne demandent aucun lecteur optionnel. Aucun moteur d'image, vidéo ou maillage n'est inclus. Les tableaux indexent les composants principaux ; conservez toutes les notices accompagnant les binaires ou la documentation réellement distribués.
 
 ## Texte intégral de la licence MIT {#mit-text}
 

@@ -3,11 +3,16 @@ id: integration
 title: Intégrer la bibliothèque C++
 description: Lier les modules choisis et créer une application locale ou distante complète.
 section: Développement
-order: 10
-sourceRevision: 1
+order: 2
+sourceRevision: 3
+kind: guide
+previous: quickstart
+next: capabilities
 ---
 
 ## Ajouter les sources {#cmake}
+
+Pour un moteur de modèles ou de calcul existant, suivez le [guide d'implémentation des moteurs](doc:engine-integration) : durée de vie des modèles, ordonnancement GPU, callbacks d'interface et application de référence exécutable.
 
 Placez CyEIP dans `external/CyEIP`. Le projet parent fournit la chaîne de dépendances ; l'ajout du sous-répertoire n'initialise pas vcpkg pour le parent.
 

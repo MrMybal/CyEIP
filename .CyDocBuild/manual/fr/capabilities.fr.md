@@ -3,9 +3,12 @@ id: capabilities
 title: Déclarer des capacités
 description: Définir les contrats réfléchis, les formes de flux, les versions et l'exposition.
 section: Développement
+order: 3
+sourceRevision: 2
 parent: integration
-order: 11
-sourceRevision: 1
+kind: guide
+previous: integration
+next: jobs
 ---
 
 ## Le contrat appartient à l'application {#contract}

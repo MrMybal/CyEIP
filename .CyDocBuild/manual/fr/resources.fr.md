@@ -3,9 +3,12 @@ id: resources
 title: Transférer des fichiers et des données
 description: Utiliser Resource pour les envois, les entrées en cache et les sorties téléchargées.
 section: Développement
-parent: integration
-order: 14
-sourceRevision: 1
+order: 5
+sourceRevision: 2
+parent: capabilities
+kind: guide
+previous: jobs
+next: routing
 ---
 
 ## Placer des ressources dans les données typées {#inputs}

@@ -7,6 +7,11 @@ if(TARGET cyeip_cli AND TARGET cyeip_openai)
     set_target_properties(cyeip_demo PROPERTIES OUTPUT_NAME cyeip-demo)
     cyeip_configure_target(cyeip_demo)
     target_link_libraries(cyeip_demo PRIVATE CyEIP::CyEIP)
+
+    add_executable(cyeip_engine_reference engine-reference/main.cpp)
+    set_target_properties(cyeip_engine_reference PROPERTIES OUTPUT_NAME cyeip-engine-reference)
+    cyeip_configure_target(cyeip_engine_reference)
+    target_link_libraries(cyeip_engine_reference PRIVATE CyEIP::CyEIP)
 endif()
 
 if(CYEIP_BUILD_TESTS)

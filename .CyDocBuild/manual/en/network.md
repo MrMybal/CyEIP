@@ -3,8 +3,11 @@ id: network
 title: Connect a remote host
 description: Choose direct, tunnel, reverse or relay connections and configure authentication.
 section: Deployment
-order: 20
-revision: 1
+order: 8
+revision: 2
+kind: guide
+previous: engine-integration
+next: services
 ---
 
 ## Choose the connection direction {#modes}
@@ -22,6 +25,8 @@ The following commands use `cyeip-demo` on your PATH. Environment values such as
 
 ## First connection on loopback {#loopback}
 
+**Goal:** verify peer execution on one machine before configuring TLS or a public endpoint. Prerequisite: the [built demo](doc:quickstart#demo), available in both terminals.
+
 Open two terminals. In the first:
 
 ```sh
@@ -35,6 +40,8 @@ cyeip-demo --remote ws://127.0.0.1:7777 generate "hello" 12
 ```
 
 Set an environment value with `$env:CYEIP_TOKEN = 'value'` in PowerShell or `export CYEIP_TOKEN='value'` in a POSIX shell. Use the generated token, not the literal word `value`. Stop the host with Ctrl+C.
+
+**Expected result:** the client streams words and its summary identifies `peer:remote`. If it says `local`, check the token, running host, URL and route before proceeding. `--no-tls` is used here only for loopback; use the TLS instructions below for another machine.
 
 ## Direct TLS {#direct}
 

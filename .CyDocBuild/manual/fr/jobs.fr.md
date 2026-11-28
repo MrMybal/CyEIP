@@ -3,9 +3,12 @@ id: jobs
 title: Jobs, flux et événements
 description: Recevoir les événements sur le thread applicatif, annuler un travail et envoyer des entrées.
 section: Développement
-parent: integration
-order: 12
-sourceRevision: 1
+order: 4
+sourceRevision: 2
+parent: capabilities
+kind: guide
+previous: capabilities
+next: resources
 ---
 
 ## Faire avancer la file d'événements {#events}
@@ -27,6 +30,10 @@ if (job.finished()) {
 ```
 
 `MyStream`, `showText` et `updateProgress` représentent votre contrat et vos fonctions d'interface. L'[exemple d'intégration](doc:integration#example) est un programme complet compilable.
+
+```diagram
+{"type":"sequence","title":"Livrer un job en flux","description":"Les workers produisent les événements ; la boucle applicative livre les callbacks.","actors":[{"id":"app","label":"Application / interface"},{"id":"runtime","label":"Runtime"},{"id":"worker","label":"Moteur local"}],"messages":[{"from":"app","to":"runtime","label":"start<C>()"},{"from":"runtime","to":"worker","label":"Gestionnaire provide<C>()"},{"from":"worker","to":"runtime","label":"chunk / progress","reply":true},{"from":"app","to":"runtime","label":"poll()"},{"from":"runtime","to":"app","label":"onChunk / onProgress","reply":true},{"from":"worker","to":"runtime","label":"Result<T>","reply":true},{"from":"app","to":"runtime","label":"poll()"},{"from":"runtime","to":"app","label":"onDone","reply":true}]}
+```
 
 ## Lire le résultat et l'état {#results}
 

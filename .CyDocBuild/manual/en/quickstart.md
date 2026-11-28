@@ -3,12 +3,17 @@ id: quickstart
 title: Build and try CyEIP
 description: Build the library and run streaming and file-transfer demonstrations.
 section: Start
-parent: overview
 order: 1
-revision: 1
+revision: 2
+parent: overview
+kind: guide
+previous: overview
+next: integration
 ---
 
 ## Requirements {#requirements}
+
+**Goal:** build CyEIP, stream a first local job and obtain a file result. Run the commands from the checkout root. Choose the Windows or Unix build section, then continue at **Run the demonstration**.
 
 Use CMake 3.25 or later for the supplied presets, Ninja, a C++20 compiler and vcpkg. Clang is the reference compiler; the project also supports MSVC 2022 and GCC 12+. Windows needs the Visual Studio C++ tools. The Windows script finds Visual Studio's bundled vcpkg automatically. On other systems, set `VCPKG_ROOT` to your vcpkg installation.
 
@@ -44,6 +49,10 @@ cmake --build --preset linux-clang-release
 ```
 
 ## Run the demonstration {#demo}
+
+```steps
+{"items":[{"title":"Stream a local job","body":"Run the `generate` command below with 12 words.","result":"Words arrive progressively. The final summary names provider `local`.","troubleshooting":"If the executable is absent, complete the build for the selected configuration. See [build remedies](doc:troubleshooting#build)."},{"title":"Send a file and read its report","body":"Create the three-word input, then run `wordcount` as shown below.","result":"The output reports three words and prints the generated report resource.","troubleshooting":"Use an input file that exists relative to the terminal working directory."},{"title":"Move the same job to a host","body":"Follow the [two-terminal loopback tutorial](doc:network#loopback).","result":"The same generation reports provider `peer:remote`.","troubleshooting":"A successful job can have fallen back to local. Check the actual provider and the [diagnostic table](doc:troubleshooting#diagnosis)."}]}
+```
 
 Windows Debug executables are in `build/windows-clang/examples/Debug/`; Linux Release executables are in `build/linux-clang/examples/Release/`. The relay is in the corresponding build directory's `Debug/` or `Release/` folder.
 

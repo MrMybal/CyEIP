@@ -3,8 +3,11 @@ id: network
 title: Connecter un hôte distant
 description: Choisir une connexion directe, par tunnel, inversée ou par pont et l'authentifier.
 section: Déploiement
-order: 20
-sourceRevision: 1
+order: 8
+sourceRevision: 2
+kind: guide
+previous: engine-integration
+next: services
 ---
 
 ## Choisir le sens de connexion {#modes}
@@ -22,6 +25,8 @@ Ces commandes supposent `cyeip-demo` dans votre PATH. Les variables comme `HOST_
 
 ## Première connexion sur la boucle locale {#loopback}
 
+**Objectif :** vérifier l'exécution par un pair sur une machine avant de configurer TLS ou un point public. Prérequis : la [démonstration compilée](doc:quickstart#demo), accessible dans les deux terminaux.
+
 Ouvrez deux terminaux. Dans le premier :
 
 ```sh
@@ -35,6 +40,8 @@ cyeip-demo --remote ws://127.0.0.1:7777 generate "bonjour" 12
 ```
 
 Définissez une variable avec `$env:CYEIP_TOKEN = 'valeur'` dans PowerShell ou `export CYEIP_TOKEN='valeur'` dans un shell POSIX. Utilisez le véritable jeton, pas le mot `valeur`. Arrêtez l'hôte avec Ctrl+C.
+
+**Résultat attendu :** le client reçoit les mots en flux et son résumé indique `peer:remote`. S'il indique `local`, vérifiez jeton, hôte actif, adresse et route avant de continuer. `--no-tls` sert ici uniquement à la boucle locale ; suivez les instructions TLS ci-dessous pour une autre machine.
 
 ## Connexion directe TLS {#direct}
 
